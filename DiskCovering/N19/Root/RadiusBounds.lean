@@ -1,0 +1,22 @@
+module
+
+public import DiskCovering.N19.Root.Radius
+import Mathlib.Tactic.NormNum
+
+namespace DiskCovering.N19
+
+/-- Closed bounds for the optimal radius with the exact atlas endpoints. -/
+public theorem radius_bounds :
+    0.27735009811261456100 ≤ radius ∧
+      radius ≤ 0.27735009811261456101 := by
+  constructor
+  · apply le_of_lt
+    apply (sq_lt_sq₀ (by norm_num) radius_pos.le).mp
+    rw [radius_sq]
+    norm_num
+  · apply le_of_lt
+    apply (sq_lt_sq₀ radius_pos.le (by norm_num)).mp
+    rw [radius_sq]
+    norm_num
+
+end DiskCovering.N19

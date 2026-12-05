@@ -1,0 +1,86 @@
+{
+  "schema": "disk-covering-atlas.configuration.v1",
+  "n": 2,
+  "construction_id": "n02",
+  "coordinate_system": "standard",
+  "orientation_basis": "classical_horizontal_axis",
+  "target": {
+    "center": [
+      "0",
+      "0"
+    ],
+    "radius": "1"
+  },
+  "radius": {
+    "interval": {
+      "lower": "1",
+      "upper": "1"
+    },
+    "decimal": "1.00000000000000000000"
+  },
+  "centers": [
+    {
+      "index": 0,
+      "label": "0",
+      "x": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 1,
+      "label": "1",
+      "x": {
+        "interval": {
+          "lower": "0.5",
+          "upper": "0.5"
+        },
+        "decimal": "0.50000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "boundary_anchors": [],
+  "contact_edges": [],
+  "boundary_contact_pairs": [],
+  "interior_contact_triples": [],
+  "interior_higher_order_contacts": [],
+  "contact_status": "exact",
+  "symmetry": {
+    "group": "Cs",
+    "status": "proved"
+  },
+  "symmetry_axes": [
+    {
+      "angle_degrees": "0",
+      "direction": {
+        "rotation_in_pi_units": "0"
+      },
+      "description": "Reflection axis"
+    }
+  ],
+  "slack_disk_indices": [
+    1
+  ],
+  "slack_status": "has_slack_disks"
+}

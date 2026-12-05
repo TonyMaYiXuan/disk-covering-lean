@@ -1,0 +1,107 @@
+module
+
+public import DiskCovering.Geometry.Rod.MeshCertificate
+
+@[expose] public section
+
+namespace DiskCovering.N13.Upper
+
+open MeshCertificate
+
+def fan : List Face := [
+  ⟨0, 1, 2⟩,
+  ⟨0, 2, 3⟩,
+  ⟨0, 3, 4⟩,
+  ⟨0, 4, 5⟩,
+  ⟨0, 5, 6⟩,
+  ⟨0, 6, 7⟩,
+  ⟨0, 7, 8⟩,
+  ⟨0, 8, 9⟩]
+
+def steps : List Step := [
+  .flip 4 5 0 3,
+  .flip 5 6 0 3,
+  .flip 6 7 0 3,
+  .flip 7 8 0 3,
+  .flip 8 9 0 3,
+  .flip 3 9 0 2,
+  .flip 2 9 0 1,
+  .insert 3 8 9 22,
+  .flip 3 7 8 22,
+  .flip 3 6 7 22,
+  .flip 9 2 3 22,
+  .flip 9 1 2 22,
+  .flip 9 0 1 22,
+  .insert 3 6 22 21,
+  .flip 3 5 6 21,
+  .flip 3 4 5 21,
+  .flip 22 2 3 21,
+  .flip 22 1 2 21,
+  .insert 1 21 22 20,
+  .flip 1 2 21 20,
+  .insert 8 9 22 19,
+  .insert 7 8 22 18,
+  .flip 8 19 22 18,
+  .flip 22 6 7 18,
+  .insert 6 18 22 17,
+  .flip 22 21 6 17,
+  .flip 6 7 18 17,
+  .insert 5 6 21 16,
+  .flip 6 17 21 16,
+  .insert 4 5 21 15,
+  .flip 5 16 21 15,
+  .flip 21 3 4 15,
+  .insert 3 15 21 14,
+  .flip 3 4 15 14,
+  .flip 21 2 3 14,
+  .insert 2 14 21 13,
+  .flip 21 20 2 13,
+  .flip 2 3 14 13,
+  .insert 1 2 20 12,
+  .flip 2 13 20 12,
+  .insert 0 1 22 11,
+  .flip 1 20 22 11,
+  .flip 1 12 20 11,
+  .flip 22 9 0 11,
+  .insert 9 11 22 10,
+  .flip 11 20 22 10,
+  .flip 22 19 9 10,
+  .flip 9 0 11 10]
+
+def terminalFaces : List Face := [
+  ⟨0, 1, 11⟩,
+  ⟨0, 10, 9⟩,
+  ⟨0, 11, 10⟩,
+  ⟨1, 2, 12⟩,
+  ⟨1, 12, 11⟩,
+  ⟨2, 3, 13⟩,
+  ⟨2, 13, 12⟩,
+  ⟨3, 4, 14⟩,
+  ⟨3, 14, 13⟩,
+  ⟨4, 5, 15⟩,
+  ⟨4, 15, 14⟩,
+  ⟨5, 6, 16⟩,
+  ⟨5, 16, 15⟩,
+  ⟨6, 7, 17⟩,
+  ⟨6, 17, 16⟩,
+  ⟨7, 8, 18⟩,
+  ⟨7, 18, 17⟩,
+  ⟨8, 9, 19⟩,
+  ⟨8, 19, 18⟩,
+  ⟨9, 10, 19⟩,
+  ⟨10, 11, 20⟩,
+  ⟨10, 20, 22⟩,
+  ⟨10, 22, 19⟩,
+  ⟨11, 12, 20⟩,
+  ⟨12, 13, 20⟩,
+  ⟨13, 14, 21⟩,
+  ⟨13, 21, 20⟩,
+  ⟨14, 15, 21⟩,
+  ⟨15, 16, 21⟩,
+  ⟨16, 17, 21⟩,
+  ⟨17, 18, 22⟩,
+  ⟨17, 22, 21⟩,
+  ⟨18, 19, 22⟩,
+  ⟨20, 21, 22⟩]
+
+end DiskCovering.N13.Upper

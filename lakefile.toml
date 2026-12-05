@@ -1,0 +1,76 @@
+name = "disk-covering-lean"
+version = "1.0.0"
+keywords = ["math"]
+defaultTargets = ["DiskCovering"]
+requiresModuleSystem = true
+weakLeanArgs = ["-j2"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "DiskCovering"
+
+[[lean_lib]]
+name = "N16Native"
+roots = ["DiskCovering.N16.Lower.NativeKernel"]
+globs = ["DiskCovering.N16.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N16_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N18Native"
+roots = ["DiskCovering.N18.Lower.NativeKernel"]
+globs = ["DiskCovering.N18.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N18_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N20Native"
+roots = ["DiskCovering.N20.Lower.NativeKernel"]
+globs = ["DiskCovering.N20.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N20_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N23Native"
+roots = ["DiskCovering.N23.Lower.NativeKernel"]
+globs = ["DiskCovering.N23.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N23_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N24Native"
+roots = ["DiskCovering.N24.Lower.NativeKernel"]
+globs = ["DiskCovering.N24.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N24_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N25Native"
+roots = ["DiskCovering.N25.Lower.NativeKernel"]
+globs = ["DiskCovering.N25.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N25_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N26Native"
+roots = ["DiskCovering.N26.Lower.NativeKernel"]
+globs = ["DiskCovering.N26.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N26_Lower_NativeKernel"
+precompileModules = true
+
+[[lean_lib]]
+name = "N27Native"
+roots = ["DiskCovering.N27.Lower.NativeKernel"]
+globs = ["DiskCovering.N27.Lower.NativeKernel"]
+libName = "disk_x2dcovering_x2dlean_DiskCovering_N27_Lower_NativeKernel"
+precompileModules = true

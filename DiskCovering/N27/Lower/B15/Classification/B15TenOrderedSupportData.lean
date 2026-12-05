@@ -1,0 +1,71 @@
+module
+
+public import DiskCovering.N27.Lower.B15.Classification.B15HighSupportDomain
+meta import DiskCovering.N27.Lower.B15.Classification.B15HighSupportDomain
+public import DiskCovering.N27.Lower.Classification.CompactOrderedSupport
+meta import DiskCovering.N27.Lower.Classification.CompactOrderedSupport
+
+@[expose] public section
+
+
+/-! All 2967 original B15/10 words and 58072 admissible normalized compositions. -/
+namespace DiskCovering.N27.Classification.B15TenOrderedSupportData
+open OrderedSupportCatalogue
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+
+def encodedTargets : String := String.join [
+  "B58C8HALB38Cg107B__X___LggyM__X___LgggJ___Lgw8PBIHAGggoO___LgggJ___L___LggybBJIADgggJ___Lgw0fBVUAGggoa___L___LgggJ___Lgk",
+  "1gBByBxBABggyeBMKABgw0TBbOAMggyS___LgggJ___L___LgggJggoO___L___LgggJ__XgktVB_BTABggoOBjBLAB___CB7BKARggoO___L___CggyS___",
+  "LgggJ___L___CggoO___L___C__XggyP___L___C__Xgp7VByELABggyPBIHAC___Cgw0TBSRB3BKABgw0QBTKAHggyP___LgggJ___LggoL___Lgk1RBtBQ",
+  "AIggoL___LggyP___LgggJ___LggoLgw0EBPIAvBggyD___LgggJ__X__Fgw8D___LgggJ__X__Fgk9E___LgggJggoC___LgggJ__XggyD___C__X__Fgw8",
+  "D___C__X__Fgp9F__X___CggoC___CggyD___CggoC___C__XggyD___Cgw8D___CggoC___Cgg6C_vBgkf__XopjC_vBBxEHB9KNABggqcBKJAEgggV___L",
+  "___Lgw6fBaYAHggoR___LgggJ___LgggJ___Lg02UBfHBhCMABggqQBJIADgggJ___Lgw6TBXVA7BggoF___LgggJ___CggqH___LgggJ___LggoO___Lggg",
+  "J___CggoF___LgggJ___CgwyI__X___LgggJggoC___LgggJggqE__X___LgggJggoC___LgggJ___CggoF___C___CggqH___LgggJggoC___C___CggoF_",
+  "__C___CggoC___Cg00J__XggS__X___CggoC___CggqE__X___CggoC___C___Cgw6HBNLANggoCggqB___CggoC__XgwyC__X__XggqB__X__XggSglvBBo",
+  "DHBnELAEggqE__X___LgggJByBJAIggqB__Xg0mB__X___LggyM__XgwcBfKBtGOBnHaAC___LggodBIHABggqfBUTADgggJ___LgwyjBBrBJB1BrBABggod",
+  "BIHABg00kBB1DZBvE1DABggqiBBSHBaSABgwyjBB4BTBsC3BAEggoC___LgggJg0sZB7EJBlFrBB6G8BABggqWBRHBZRABgwyXB2BTBqCuBADggoR___L___",
+  "LB2GHACggqH___LBQOABgl1ZBnFJBxFNB6O3BABgwyXBqBJB0BqBBsEHABg00YByDKAFggqE__X___CggoCgw0BBMHBqCsBB-D7BByJYB7LpBBwBHBoCWAD_",
+  "__C__Xg00YB0BIB6EqBAGgwyX__X___LgggJggoCggSBaTBuBVAGggoR___L___LgggV___L___CB_DXBmGXABggoCBLHBTIBuBHBlCJAY___C___L___Lgg",
+  "gV___L___CggoR___L___LgggV___L___C__X__1EgggV___L___CggoR___L___LgggJ___C__X_vtDBzBKBdHByBIACggoa___LBUHABgggJBwBMABg08R",
+  "BvBJABggqTBoESBiCHACggqKgggJBVTABgwyLBuBRADggyS___LgggJBPMBoBHAIggqKgggJ___L___LgggV___LggoO___LBSHB9DNADgwyR___LggoRBsB",
+  "QADgggJggoC___LBQHBqBHAEggoC___C__Fgl_XB6EKBwBIBuSKBh6BJBdJBpGLBSHAC___CggoFB-CHBTNADgggJ___CgwyUBoBPABggqTB3LJBRHB5BMAL",
+  "ggoO___L___LgggV___L___CggoF___C___C__Xg08XBsRNALgggJggoF___LgggJ___CggqH___CggoC___CggoCgw0BBSHBgCKBrEUABgggJBxCIAJggoR",
+  "___C___L___LgggV___L___CggoF___CBoERBqKHBOHBzBLASggoO___LgggJ___L___CggoF___C___C__XggqQ___L___CggoF___C___CgwiW___LgggJ",
+  "BRHAFggqKgggJ___LgggJggoCBMHAH__XggqQ___L___CggoC___Cg0sQB9DQAIgggJ___L___CggoFgggJ___L___CggqTBoCMABgw0WBfOAC___C___CB0",
+  "BIBoCKBkDKABggySBIHAPggyP___L___CggoC___C__FgwqG___C___CggyP___L__X___C__FotmZBoIHB4gBNBo9BKB8CHB4CIBQHABgw6HBPHBikCIAGg",
+  "ggJggoF___LgggJ___LgggJBw-BHAL___LgggJggoF___LgggJ___CggyD___CggoC___CgwiHB9-BHAqBggyG___LgggJ___CggoF___C___CggyD___Cgg",
+  "oC___Cg02I__X___CggoC___C___CggoF___C___CggqH___CggoC___C___CggoF___Cgw0E___CggoC___CggoC___CggqE___CggoC___CggoCgwc__Xg",
+  "gSgp_BB4DIBhEgBAC___Lgw6TBgeLBUIBkBQADggoC___CggqQBSHAEggoC___Cgw6T___LBYKACggyS___LBMKBkBLABg02RBJHABgggJBxQRBtBIBgTHBP",
+  "IACggoCggqNBgBHADggoCgw6Q___LBWKB-CHAB___CBhBLAY__3Jgw8J__3JggyM___L__Xg04K___LggoR___LgggJ___LgggJ__3JggqBgggJ___LggoO_",
+  "__LgggJ__3Jgw0Q___LgggJBeHAKggqBgggJggoC___L__Xgw8J__3JggyM___Lg15QBgDHARggoF___LgggJ___CggSggoCgwiB___CggoF___CggyD___C",
+  "gk_D___LgggJ___LggoOBVHA4B___LgggJggyG___LgggJ___LgggJggoF___C___LgggJ__tIgggJggoC___Lgw8P___LgggJ___LgggJggoC___LgggJ__",
+  "tIgggJggoC_vB_r3CggSggoCgw8D___LgggJ___LgggJggoC__F_vB_LgVgk_D___LgggJ___CggoC__F_vB_LoxDgw8D___C__Xg53E___CggoC___CBhwC",
+  "IAEg03D___Cg9_Cy-_BB5nBMAEggoLggyD___Cgw8DBLHB-yCIAJ__Fgw8D___Cgk_D___LgggJggoC___LgggJBj0CMAX___Cgg6O___Lgw8P___C___Lgg",
+  "oL___Lgg6Lg0Fg55D___C___L___CggoO___Lgw2M___LggoL___L___Cgg6C3sgD"]
+
+def decodedTargets : Option (Array Nat) :=
+  CompactOrderedSupport.decodeTargets 2967 10 3 encodedTargets
+
+theorem decodedTargets_checked : decodedTargets.isSome = true := by native_decide
+
+def targets : Array Nat := decodedTargets.getD #[]
+
+/-- One actual table value holds all reconstructed arrays. -/
+def rebuilt : OrderedSupportCatalogue.Table :=
+  CompactOrderedSupport.rebuild 15 10 3 targets
+
+def keys : Array Nat := rebuilt.keys
+def routes : Array Nat := rebuilt.routes
+def table : OrderedSupportCatalogue.Table := rebuilt
+
+theorem targets_binding : table.targets = targets :=
+  CompactOrderedSupport.rebuild_targets 15 10 3 targets
+
+theorem original_counts : keys.size = 58072 ∧ routes.size = 58072 := by
+  native_decide
+
+theorem checked : table.check (m:=2966) (by decide : 0<15) (by decide : 0<10) 3
+    B15HighSupportDomain.valid=true := by native_decide
+
+end DiskCovering.N27.Classification.B15TenOrderedSupportData

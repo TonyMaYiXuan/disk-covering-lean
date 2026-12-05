@@ -1,0 +1,45 @@
+module
+
+public import DiskCovering.N27.Lower.B17.Posterior.PathCycle.Pool
+
+@[expose] public section
+
+namespace DiskCovering.N27.Posterior.PathCycle.G038
+
+def code456 := "aG5KmCgtB3KtCgDFpiBkB1PqL6EGkB1P5KmCgtB4CG5KmCgtB4CkB1PHwC6EpiBkB1P5KmCGoP6EsHoOkB1QGsEmCgMoOkB1QHpiBkB1QsEmCwC6EEkB1QiImOEmOkB1QkgBHqNlO2KsOtOkOpNGgtB4CkB1QsEmCG0K-mBmCwC6EsHGwC6EsH0KogBmCGoP6EsH8KkClRGsEmCgM8KkClRJ1QsEmCwC6EmL2K4CkBH6EmLtE9CkClRoPG1Q_C9CkC4CkBH6EpiBkB1QsEmCwCE6EnLlRoPH4E2KlRsEmCgM3EGnL-mBruB7doP6EG4CkB1Q_C9CkCHmCnQ9CkC4CkB1pBJ1PkE8BoP6EsH0K4CkB"
+def rows456 : List (List Step) := (decodeRows Physical.pool code456).getD []
+
+def code457 := "aG1pBmCgM0K4CkBF1pBmCgtB4CkBJpQkE8BoP6EsH9L9CkCJpQkE8BsEmCgM9L9CkCGpQkE8B_C9CkCGpQkE8Bxe9CkCG8BsEmCgtBpQkEF3KtC1EmCgtBI9L9CkC3KtC1EmCgMHpiBkB1PkE8BoP6EFmCgtB4CkB1pBG1pBmC_K2K4CkBGkCpQkE8B_C9CGkE8BsEmCgtBpQFgtB3KtC1EmCI_C9CkC3KtCgDkE8BFgtB4CkB1pBmCGoP6EnLpQkE8BJ8BsEmCgM3E4E2KpQkEF2KpQkE8BiIFkgB2KpQkE8BI2K3KtC1EmCgM3E4EH-mBruB7d2M3E4E2KGkE8B_C9CkCpQGsEmCgtBpQkE8BF1EmCgtB3KtC"
+def rows457 : List (List Step) := (decodeRows Physical.pool code457).getD []
+
+def code458 := "aHtB9CkC4CkB9B0GHkC4CkB9B5F-D9CEiQjQ3E4ED_MgN8BDrVjN9CD8BhNiNDwOhN9CDsVsEtWD4CnOuRDsHpKoKDkQrKtCD1L4C0LDuV9CwOD1JsH2JEyLwC6ExLF-D9CkCsNsEFjIpPkE8BsEExLyLwC6EF8BsE-DuvBkEDhNiN8BDkQ2JtCDsH2J1JEjQ3E4EiQEkQ3E4EpnBD_M9CwODrVsEtW"
+def rows458 : List (List Step) := (decodeRows Physical.pool code458).getD []
+
+def code459 := "aD_M9CrVDuR4CnOE6ExLyLwCE6ExLnOwCDoKsHpKDkQpKtCEsVsEmCtVHyOvVwVjGiPjPkRDrKtCkQDwMxMkBF4EpPkEsJ3ED2J1JsHDkByMvMHkByM6E7E9CkC4CDuMwCvME3E4EiQjQD2JtCkQE3E4EpnBkQHiNjGiPjPkRwOhNHwOuV5VjGvMuMsiBHwOuV5VjGiPjPkRErVsEmCtVDiPkByMDiPkBwMHiNjGiPjPkRyOhNDxMkBwM"
+def rows459 : List (List Step) := (decodeRows Physical.pool code459).getD []
+
+def code460 := "aDkByMiPDpKoKsHDkBwMiPHmNjGiPjPtVsVlND5Q9Q4EDjN9CrVDiN8BhNHvVwVjGiPjPkRyOEtVsVsEmCEvvBnR6EsHDwvBxvBgDD9CwOuVDpPqW4EDgDqWyvBDwOuV9CEkE2F4EpPF4EtEuvBkE2FFkStCgDkEzvBEwM6EsH5sBDqWyvBgDE5sBnR6EsHD9Q4E5QEsEmCtVsVDwvB4EpPEsEmCtVrVH5VjGvMuMsiBwOuV"
+def rows460 : List (List Step) := (decodeRows Physical.pool code460).getD []
+
+def code461 := "aH5VjGiPjPkRwOuVDwMiPkBHhNiNjGiPjPkRyOHwVjGiPjPkRyOvVEwM6EsHvvBHlNmNjGiPjPtVsVEkC0vBvR9CDsE1vB2vBEkE8BqR8NDsE4V5WDkP4VkCDiPjPwCH7E9CkC4CkByM6ED3TyRkCDvMuMwCFkPmCjF9CkCEqgBrgB3E4EDyRkC3TDkP1vBkCD1vBkCkPD3T1vBkCD1vB2vBsED8N9N4EDkCkP4VD5WsE4VFjF9CkCkPmC"
+def rows461 : List (List Step) := (decodeRows Physical.pool code461).getD []
+
+def code462 := "aFpPkE8BjH4EFsHkStClI6EE6EsH5sBwME6EsH5sBnRD4V5WsEDrRqW4ED1vBkC3TDwCiPjPE6EsHvvBwME6EsHvvBnRD4E8N9NEkTmCwC3vBDvXtNsHD4EpPqWDyvBgDqWD4vB5vB9BF3E4EqjB6vBsHDkS6vBsHD9B6vB7vBEtCxHsHkSF9BtC8vBrNkBD9N4E8ND4vBsHkSDkStNsHE3TmCwCrPD4ErRqW"
+def rows462 : List (List Step) := (decodeRows Physical.pool code462).getD []
+
+def code463 := "aE3TmCwC3vBD7vB9B6vBD6vB7vB9BD4vBsHvXD5vB9B4vBE3vBkTmCwCDtE6R5RDvR5J8BD2vBsE1vBD6J9vB8BF4R8B6J9CkCE6J9CkC0vBD8B6J8RF6J9CkC4R8BDsHrKtSDtE8R7RF9vB8BsEmCjFD7RtE8RDwCvMuMD6J6R8BDvR6R8BDkCkP1vBDkC3T1vBD6R5RtED5J8BvRE0vB6J9CkC"
+def rows463 : List (List Step) := (decodeRows Physical.pool code463).getD []
+
+def code464 := "aD9vB8B6JEtE-vB_vB4EEtCgDgwBsWD6R8B6JD6R8BvRDjPwCiPEhwBpS6EsHEnR6EsHvvBFsHkStCgDyIDsW0NsHHzRiHsH-UT3TyRF4EtE9vB8BjHF9vB8BjH4EtEFkStCgDyIsHFrNkBpRmCwCDkS0NsHD5RtE6REmCwC3vB3TEmCwC3vBkTDiwBlItBDiwBxH7ED-DiwBkGDjFiwBoGDwCxMyTFjwBkPmCwC6EEmTnT3E4E"
+def rows464 : List (List Step) := (decodeRows Physical.pool code464).getD []
+
+def code465 := "aD_QwCrODxVtCqKF6EjwB3TmCwCFkPmCwC6EjwBFsEmCjF9vB8BE4EmTnT3EE3E4EmTnTDxMyTwCDwCxMuMDkwBtCoTDjT3EiTD3ElwBmwBD_vBsUgDDkC3TyRD8R7RtEEtE-vBtU4EDgDtUiTFtU4EtEiwBgDD3EiTjTDtUiTgDD_vBiTgDDtUlwBgDD_vBlwBgDE_RjGtBnwBDzrBkB8QDsEyRzR"
+def rows465 : List (List Step) := (decodeRows Physical.pool code465).getD []
+
+def code466 := "aDsE1O1RF6JiwBgDkE8BDoTkwBtCDowBpwB6EEnT3E4EmTDsEyR5WD6EowBpwBDqKxVtCFqwBmCwC6ErwBDswBmCtwBDuwBvwBkBE4EwwBqK3EFwC6ErwB2RmCFwwBgDxT3E4EDtwBswBmCJqwBxwBywBwR8R7RzwB0wBrwBJ2R1wB2wBvR5JrL3X3wBrwBJqwBxwBywBwR9JtL4wB0wBrwBDtwBqwBmCJqwBxwBywBvR5JrL3X3wBrwBDpwB6EowBE4EwwBoT3EDtCoTkwBDuwB6EowBDvwBkBuwBEwwBoT3E4E"
+def rows466 : List (List Step) := (decodeRows Physical.pool code466).getD []
+
+def code467 := "aFsHmStCld6EFrRkE8B1c4EFxRkE8B1c4EDvgBykB4EDruBkC-mBEkCxkB-J9CDtOkCsOEkE8B_OwgBDkC-mBruBDpS0fkBDqXmXmCDwCrO_QDmCqXmXD0fkBpSDyfwCzfE2jB3jB6EsHD_iB4ErRD_iB4ExRD_iBgjBgDDwgBhjB4EDxgBhjB4EDgDhjBijBDrRhjB4EDxRhjB4EDhjBijBgDE6EsHilBpS"
+def rows467 : List (List Step) := (decodeRows Physical.pool code467).getD []
+
+end DiskCovering.N27.Posterior.PathCycle.G038

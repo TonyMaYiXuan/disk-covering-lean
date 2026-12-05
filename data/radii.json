@@ -1,0 +1,684 @@
+{
+  "schema": "disk-covering-atlas.radii.v1",
+  "radius_variable": "r",
+  "radius_unit": "target radius",
+  "density_definition": "n * r^2",
+  "case_index_basis": "zero-based center indices",
+  "cases": [
+    {
+      "n": 1,
+      "construction_id": "n01",
+      "analytic_expression": "1",
+      "analytic_latex": "1",
+      "radius_interval": {
+        "lower": "1",
+        "upper": "1"
+      },
+      "radius_decimal": "1.00000000000000000000",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.00000000000000000000",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "O(2)",
+        "status": "proved"
+      },
+      "structure_summary": "A single disk coincides with the unit disk.",
+      "lean_theorem": "DiskCovering.N1.optimalRadius_1",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 2,
+      "construction_id": "n02",
+      "analytic_expression": "1",
+      "analytic_latex": "1",
+      "radius_interval": {
+        "lower": "1",
+        "upper": "1"
+      },
+      "radius_decimal": "1.00000000000000000000",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "2.00000000000000000000",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A concentric disk covers the target, with a slack disk on the horizontal axis.",
+      "lean_theorem": "DiskCovering.N2.optimalRadius_2",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 3,
+      "construction_id": "n03",
+      "analytic_expression": "sqrt(3)/2",
+      "analytic_latex": "\\sqrt{3}/2",
+      "radius_interval": {
+        "lower": "0.86602540378443864676",
+        "upper": "0.86602540378443864677"
+      },
+      "radius_decimal": "0.86602540378443864676",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "2.25000000000000000000",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D3",
+        "status": "proved"
+      },
+      "structure_summary": "Three centers form an equilateral triangle with three joins on the target boundary.",
+      "lean_theorem": "DiskCovering.N3.optimalRadius_3",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 4,
+      "construction_id": "n04",
+      "analytic_expression": "1/sqrt(2)",
+      "analytic_latex": "1/\\sqrt{2}",
+      "radius_interval": {
+        "lower": "0.70710678118654752440",
+        "upper": "0.70710678118654752441"
+      },
+      "radius_decimal": "0.70710678118654752440",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "2.00000000000000000000",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D4",
+        "status": "proved"
+      },
+      "structure_summary": "The four disks are centered at the corners of a square and share a boundary point at the origin.",
+      "lean_theorem": "DiskCovering.N4.optimalRadius_4",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 5,
+      "construction_id": "n05",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.60938286408070965467",
+        "upper": "0.60938286408070965468"
+      },
+      "radius_decimal": "0.60938286408070965468",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.85673737517604328523",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "Two reflected pairs and one axial disk form the five-disk Neville\u2013Bezdek cover.",
+      "lean_theorem": "DiskCovering.N5.optimalRadius_5",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 6,
+      "construction_id": "n06",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.55590521141658870482",
+        "upper": "0.55590521141658870483"
+      },
+      "radius_decimal": "0.55590521141658870483",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.85418362448073310932",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "Two axial centers and two reflected pairs form the outer ring.",
+      "lean_theorem": "DiskCovering.N6.optimalRadius_6",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 7,
+      "construction_id": "n07",
+      "analytic_expression": "1/2",
+      "analytic_latex": "1/2",
+      "radius_interval": {
+        "lower": "0.5",
+        "upper": "0.5"
+      },
+      "radius_decimal": "0.50000000000000000000",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.75000000000000000000",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D6",
+        "status": "proved"
+      },
+      "structure_summary": "A central disk is surrounded by a regular hexagon of six centers.",
+      "lean_theorem": "DiskCovering.N7.optimalRadius_7",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 8,
+      "construction_id": "n08",
+      "analytic_expression": "1/(1 + 2 cos(2 pi/7))",
+      "analytic_latex": "1/(1 + 2\\cos(2\\pi/7))",
+      "radius_interval": {
+        "lower": "0.44504186791262880857",
+        "upper": "0.44504186791262880858"
+      },
+      "radius_decimal": "0.44504186791262880858",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.58449811356129398022",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D7",
+        "status": "proved"
+      },
+      "structure_summary": "A central disk is surrounded by a regular heptagon of seven centers.",
+      "lean_theorem": "DiskCovering.N8.optimalRadius_8",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 9,
+      "construction_id": "n09",
+      "analytic_expression": "sqrt(2) - 1",
+      "analytic_latex": "\\sqrt{2} - 1",
+      "radius_interval": {
+        "lower": "0.41421356237309504880",
+        "upper": "0.41421356237309504881"
+      },
+      "radius_decimal": "0.41421356237309504880",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.54415587728428912157",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D8",
+        "status": "proved"
+      },
+      "structure_summary": "A central disk is surrounded by a regular octagon of eight centers.",
+      "lean_theorem": "DiskCovering.N9.optimalRadius_9",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 10,
+      "construction_id": "n10",
+      "analytic_expression": "1/(1 + 2 cos(2 pi/9))",
+      "analytic_latex": "1/(1 + 2\\cos(2\\pi/9))",
+      "radius_interval": {
+        "lower": "0.39493084363469845756",
+        "upper": "0.39493084363469845757"
+      },
+      "radius_decimal": "0.39493084363469845757",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.55970371254014643198",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D9",
+        "status": "proved"
+      },
+      "structure_summary": "A central disk is surrounded by a regular nonagon of nine centers.",
+      "lean_theorem": "DiskCovering.N10.optimalRadius_10",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 11,
+      "construction_id": "n11",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.37998385311983868972",
+        "upper": "0.37998385311983868973"
+      },
+      "radius_decimal": "0.37998385311983868972",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.58826501494979057446",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of nine centers encloses two interior centers.",
+      "lean_theorem": "DiskCovering.N11.optimalRadius_11",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 12,
+      "construction_id": "n12",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.36110296374450864411",
+        "upper": "0.36110296374450864412"
+      },
+      "radius_decimal": "0.36110296374450864411",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.56474420510081509149",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D3",
+        "status": "proved"
+      },
+      "structure_summary": "Nine outer centers enclose a triangle of interior centers with threefold symmetry.",
+      "lean_theorem": "DiskCovering.N12.optimalRadius_12",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 13,
+      "construction_id": "n13",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.34664545692738964346",
+        "upper": "0.34664545692738964347"
+      },
+      "radius_decimal": "0.34664545692738964347",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.56211994650918373127",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of ten centers encloses three interior centers.",
+      "lean_theorem": "DiskCovering.N13.optimalRadius_13",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 14,
+      "construction_id": "n14",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.33173203427623412255",
+        "upper": "0.33173203427623412256"
+      },
+      "radius_decimal": "0.33173203427623412256",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.54064599591067999048",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D2",
+        "status": "proved"
+      },
+      "structure_summary": "Ten outer centers enclose four interior centers on two perpendicular reflection axes.",
+      "lean_theorem": "DiskCovering.N14.optimalRadius_14",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 15,
+      "construction_id": "n15",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.31814293085926283635",
+        "upper": "0.31814293085926283636"
+      },
+      "radius_decimal": "0.31814293085926283636",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.51822386683582540306",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of eleven centers encloses four interior centers.",
+      "lean_theorem": "DiskCovering.N15.optimalRadius_15",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 16,
+      "construction_id": "n16",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.30821980189861784887",
+        "upper": "0.30821980189861784888"
+      },
+      "radius_decimal": "0.30821980189861784887",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.51999114051877169464",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D2",
+        "status": "proved"
+      },
+      "structure_summary": "Twelve outer centers enclose four interior centers on two perpendicular reflection axes.",
+      "lean_theorem": "DiskCovering.N16.optimalRadius_16",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 17,
+      "construction_id": "n17",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.29853158925642805986",
+        "upper": "0.29853158925642805987"
+      },
+      "radius_decimal": "0.29853158925642805987",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.51505886632746744814",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of twelve centers encloses five interior centers.",
+      "lean_theorem": "DiskCovering.N17.optimalRadius_17",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 18,
+      "construction_id": "n18",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.29016771764056672911",
+        "upper": "0.29016771764056672912"
+      },
+      "radius_decimal": "0.29016771764056672911",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.51555147849324188281",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of twelve centers encloses six interior centers.",
+      "lean_theorem": "DiskCovering.N18.optimalRadius_18",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 19,
+      "construction_id": "n19",
+      "analytic_expression": "1/sqrt(13)",
+      "analytic_latex": "1/\\sqrt{13}",
+      "radius_interval": {
+        "lower": "0.27735009811261456100",
+        "upper": "0.27735009811261456101"
+      },
+      "radius_decimal": "0.27735009811261456101",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.46153846153846153846",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D6",
+        "status": "proved"
+      },
+      "structure_summary": "A central disk and layers of six and twelve centers form a triangular-lattice pattern.",
+      "lean_theorem": "DiskCovering.N19.optimalRadius_19",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 20,
+      "construction_id": "n20",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.27084817843997736519",
+        "upper": "0.27084817843997736520"
+      },
+      "radius_decimal": "0.27084817843997736519",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.46717471528507639283",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "Thirteen outer centers surround a ring of six interior centers and one near the origin.",
+      "lean_theorem": "DiskCovering.N20.optimalRadius_20",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 21,
+      "construction_id": "n21",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.26284507240358458065",
+        "upper": "0.26284507240358458066"
+      },
+      "radius_decimal": "0.26284507240358458065",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.45083817382375803014",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of thirteen centers encloses eight disks, including one slack disk.",
+      "lean_theorem": "DiskCovering.N21.optimalRadius_21",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 22,
+      "construction_id": "n22",
+      "analytic_expression": "1/sqrt(32 cos(pi/7)^4 - 8 cos(pi/7)^2 + 1)",
+      "analytic_latex": "1/\\sqrt{32\\cos^4(\\pi/7) - 8\\cos^2(\\pi/7) + 1}",
+      "radius_interval": {
+        "lower": "0.25325145983509235807",
+        "upper": "0.25325145983509235808"
+      },
+      "radius_decimal": "0.25325145983509235808",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.41099864198931875299",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D7",
+        "status": "proved"
+      },
+      "structure_summary": "Three regular heptagons surround a central disk, with two heptagons forming the outer layer.",
+      "lean_theorem": "DiskCovering.N22.optimalRadius_22",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 23,
+      "construction_id": "n23",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.24995377658605018325",
+        "upper": "0.24995377658605018326"
+      },
+      "radius_decimal": "0.24995377658605018325",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.43696847988146904245",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "Fifteen outer centers surround a ring of seven interior centers and one near the origin.",
+      "lean_theorem": "DiskCovering.N23.optimalRadius_23",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 24,
+      "construction_id": "n24",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.24530165016852390995",
+        "upper": "0.24530165016852390996"
+      },
+      "radius_decimal": "0.24530165016852390995",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.44414958980962127310",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "Cs",
+        "status": "proved"
+      },
+      "structure_summary": "A reflection-symmetric outer ring of fifteen centers encloses nine disks, including one slack disk.",
+      "lean_theorem": "DiskCovering.N24.optimalRadius_24",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 25,
+      "construction_id": "n25",
+      "analytic_expression": "1/sqrt(9 + 6 sqrt(2))",
+      "analytic_latex": "1/\\sqrt{9 + 6\\sqrt{2}}",
+      "radius_interval": {
+        "lower": "0.23914631173810026822",
+        "upper": "0.23914631173810026823"
+      },
+      "radius_decimal": "0.23914631173810026822",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.42977396044841585331",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D8",
+        "status": "proved"
+      },
+      "structure_summary": "Two staggered outer octagons surround an inner octagon and a central disk.",
+      "lean_theorem": "DiskCovering.N25.optimalRadius_25",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 26,
+      "construction_id": "n26",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.23470009040044823961",
+        "upper": "0.23470009040044823962"
+      },
+      "radius_decimal": "0.23470009040044823962",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.43218744328344297385",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D2",
+        "status": "proved"
+      },
+      "structure_summary": "Sixteen outer centers enclose an eight-center ring and two near-central disks.",
+      "lean_theorem": "DiskCovering.N26.optimalRadius_26",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    },
+    {
+      "n": 27,
+      "construction_id": "n27",
+      "analytic_expression": null,
+      "analytic_latex": null,
+      "radius_interval": {
+        "lower": "0.23079558957419143670",
+        "upper": "0.23079558957419143671"
+      },
+      "radius_decimal": "0.23079558957419143671",
+      "radius_decimal_certified_places": 20,
+      "covering_density": "1.43819831250626282093",
+      "covering_density_certified_places": 20,
+      "symmetry": {
+        "group": "D3",
+        "status": "proved"
+      },
+      "structure_summary": "Three congruent sectors comprise fifteen outer, nine middle and three near-central centers.",
+      "lean_theorem": "DiskCovering.N27.optimalRadius_27",
+      "lean_status": {
+        "status": "verified",
+        "label": "Verified (Lean 4.36)"
+      },
+      "optimality_status": "proved"
+    }
+  ]
+}

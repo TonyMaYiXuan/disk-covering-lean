@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "disk-covering-lean: Optimal Coverings of the Unit Disk Formalized in Lean 4"
+message: "If you use this Lean 4 formalization library, verification tooling, or certified data artifacts, please cite this software repository."
+type: software
+version: "1.0.0"
+date-released: "2026-12-05"
+repository-code: "https://github.com/tonymayixuan/disk-covering-lean"
+abstract: >-
+  Lean 4.36.0 formalizations of the optimal radius for covering
+  the closed unit disk by n congruent closed disks, together with explicit
+  covering configurations, axiom-auditing scripts, and machine-readable data
+  exports. This citation refers to the Lean 4 formalization and software
+  artifact; classical results and prior mathematical literature are credited
+  collectively in README.md and the accompanying report.
+authors:
+  - given-names: Yixuan
+    family-names: Ma
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - formal mathematics
+  - disk covering
+  - discrete geometry
+  - computer-assisted proof

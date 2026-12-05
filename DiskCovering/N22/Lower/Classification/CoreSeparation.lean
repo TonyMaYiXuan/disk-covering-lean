@@ -1,0 +1,47 @@
+module
+
+public import DiskCovering.Geometry.UnitDiskVoronoi.InteriorVoronoiSeparation
+public import DiskCovering.N22.Lower.Classification.CentralCarrier
+
+@[expose] public section
+
+/-!
+The real III boundary stays a positive distance from the origin.
+
+This statement applies to the entire surviving boundary, hence also to
+every simple cycle extracted from it.  It uses the actual IIO face on the
+other side of each edge.  A point too close to the origin would force that
+same face to be III by its common circumcenter disk, a contradiction.
+-/
+
+namespace DiskCovering.N22.Classification
+
+open UnitDiskVoronoi
+noncomputable section
+
+namespace StrictVoronoiCover
+
+theorem IIIboundary_segment_ne_origin (D : StrictVoronoiCover) (e : Fin D.m × Fin D.m)
+    (he : e ∈ D.IIIboundary) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    blend t (D.center e.1) (D.center e.2) ≠ (0,0) :=
+  D.IIIboundary_segment_ne_origin_of_third D.rho_third e he ht0 ht1
+
+namespace ActualSupportedCycle
+
+variable {D : StrictVoronoiCover} (C : D.ActualSupportedCycle)
+
+theorem edge_ne_origin (i : Fin C.cycle.length) {t : ℝ}
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    blend t (D.center (C.cycle.vertex i))
+      (D.center (C.cycle.vertex (finRotate C.cycle.length i))) ≠ (0,0) :=
+  C.edge_ne_origin_of_third D.rho_third i ht0 ht1
+
+theorem vertex_ne_origin (i : Fin C.cycle.length) :
+    D.center (C.cycle.vertex i) ≠ (0,0) :=
+  C.vertex_ne_origin_of_third D.rho_third i
+
+end ActualSupportedCycle
+
+end StrictVoronoiCover
+end
+end DiskCovering.N22.Classification

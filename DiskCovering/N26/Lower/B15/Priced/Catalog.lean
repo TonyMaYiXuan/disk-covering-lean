@@ -1,0 +1,83 @@
+module
+
+public import DiskCovering.N26.Lower.Residual.Blocks.Block000
+
+@[expose] public section
+
+namespace DiskCovering.N26.Residual.B15Priced
+
+structure Block where
+  blob : CompactData.Payload
+  checked : atlasChecked blob=true
+
+def blocks : List Block := [
+  ⟨Block000.code,Block000.checked⟩,
+  ⟨Block001.code,Block001.checked⟩,
+  ⟨Block002.code,Block002.checked⟩,
+  ⟨Block003.code,Block003.checked⟩,
+  ⟨Block004.code,Block004.checked⟩,
+  ⟨Block005.code,Block005.checked⟩,
+  ⟨Block006.code,Block006.checked⟩,
+  ⟨Block007.code,Block007.checked⟩,
+  ⟨Block008.code,Block008.checked⟩,
+  ⟨Block009.code,Block009.checked⟩,
+  ⟨Block010.code,Block010.checked⟩,
+  ⟨Block011.code,Block011.checked⟩,
+  ⟨Block012.code,Block012.checked⟩,
+  ⟨Block013.code,Block013.checked⟩,
+  ⟨Block014.code,Block014.checked⟩,
+  ⟨Block015.code,Block015.checked⟩,
+  ⟨Block016.code,Block016.checked⟩,
+  ⟨Block017.code,Block017.checked⟩,
+  ⟨Block018.code,Block018.checked⟩,
+  ⟨Block019.code,Block019.checked⟩,
+  ⟨Block020.code,Block020.checked⟩,
+  ⟨Block021.code,Block021.checked⟩,
+  ⟨Block022.code,Block022.checked⟩,
+  ⟨Block023.code,Block023.checked⟩,
+  ⟨Block024.code,Block024.checked⟩,
+  ⟨Block025.code,Block025.checked⟩,
+  ⟨Block026.code,Block026.checked⟩,
+  ⟨Block027.code,Block027.checked⟩,
+  ⟨Block028.code,Block028.checked⟩,
+  ⟨Block029.code,Block029.checked⟩,
+  ⟨Block030.code,Block030.checked⟩,
+  ⟨Block031.code,Block031.checked⟩,
+  ⟨Block032.code,Block032.checked⟩,
+  ⟨Block033.code,Block033.checked⟩,
+  ⟨Block034.code,Block034.checked⟩,
+  ⟨Block035.code,Block035.checked⟩,
+  ⟨Block036.code,Block036.checked⟩,
+  ⟨Block037.code,Block037.checked⟩,
+  ⟨Block038.code,Block038.checked⟩,
+  ⟨Block039.code,Block039.checked⟩,
+  ⟨Block040.code,Block040.checked⟩,
+  ⟨Block041.code,Block041.checked⟩,
+  ⟨Block042.code,Block042.checked⟩,
+  ⟨Block043.code,Block043.checked⟩,
+  ⟨Block044.code,Block044.checked⟩,
+  ⟨Block045.code,Block045.checked⟩,
+  ⟨Block046.code,Block046.checked⟩,
+  ⟨Block047.code,Block047.checked⟩,
+  ⟨Block048.code,Block048.checked⟩,
+  ⟨Block049.code,Block049.checked⟩,
+  ⟨Block050.code,Block050.checked⟩,
+  ⟨Block051.code,Block051.checked⟩,
+  ⟨Block052.code,Block052.checked⟩,
+  ⟨Block053.code,Block053.checked⟩,
+  ⟨Block054.code,Block054.checked⟩,
+  ⟨Block055.code,Block055.checked⟩,
+  ⟨Block056.code,Block056.checked⟩,
+  ⟨Block057.code,Block057.checked⟩,
+  ⟨Block058.code,Block058.checked⟩,
+  ⟨Block059.code,Block059.checked⟩,
+  ⟨Block060.code,Block060.checked⟩,
+  ⟨Block061.code,Block061.checked⟩,
+  ⟨Block062.code,Block062.checked⟩,
+  ⟨Block063.code,Block063.checked⟩,
+  ⟨Block064.code,Block064.checked⟩,
+  ⟨Block065.code,Block065.checked⟩]
+
+def charts : List Chart := blocks.flatMap fun b => atlas b.blob
+
+end DiskCovering.N26.Residual.B15Priced

@@ -1,0 +1,159 @@
+module
+
+public import DiskCovering.N26.Upper.Quarter
+public import DiskCovering.N26.Upper.Orientation
+
+@[expose] public section
+
+namespace DiskCovering.N26.Upper
+open MeshCertificate _root_.DiskCovering.Interval
+noncomputable section
+
+def act : Fin 4 → Point → Point := ![id,reflectX,reflectY,antipode]
+
+def horizontal : Fin 26 → Fin 26 := ![0,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,16,23,22,21,20,19,18,17,24,25]
+def vertical : Fin 26 → Fin 26 := ![8,7,6,5,4,3,2,1,0,15,14,13,12,11,10,9,20,19,18,17,16,23,22,21,25,24]
+def perm : Fin 4 → Fin 26 → Fin 26 := ![id,horizontal,vertical,fun i => horizontal (vertical i)]
+def anchorPerm (g : Fin 4) (i : Fin 16) : Fin 16 :=
+  (![i,⟨15-i.val,by omega⟩,⟨(23-i.val)%16, Nat.mod_lt _ (by decide)⟩,
+    ⟨(i.val+8)%16,Nat.mod_lt _ (by decide)⟩] : Fin 4 → Fin 16) g
+
+theorem act_dist (g : Fin 4) (a b : Point) : sqDist (act g a) (act g b) = sqDist a b := by
+  fin_cases g
+  · rfl
+  · exact (reflect_dist a b).1
+  · exact (reflect_dist a b).2.1
+  · exact (reflect_dist a b).2.2
+
+theorem act_norm (g : Fin 4) (a : Point) : sqNorm (act g a) = sqNorm a := by
+  fin_cases g <;> simp [act,sqNorm,reflectX,reflectY,antipode]
+
+set_option maxHeartbeats 2000000 in
+theorem perm_center (z : Root.Variables) (g : Fin 4) (i : Fin 26) :
+    centersAt z (perm g i) = act g (centersAt z i) := by
+  have c0 : (Root.quarter z).c0.2 = 0 := rfl
+  have c4 : (Root.quarter z).c4.1 = 0 := rfl
+  have c16 : (Root.quarter z).c16.2 = 0 := rfl
+  have c18 : (Root.quarter z).c18.1 = 0 := rfl
+  have c24 : (Root.quarter z).c24.2 = 0 := rfl
+  fin_cases g <;> fin_cases i <;> apply Prod.ext <;>
+    simp [act,perm,horizontal,vertical,centersAt,reflectX,reflectY,antipode,c0,c4,c16,c18,c24]
+
+set_option maxHeartbeats 1000000 in
+theorem perm_anchor (z : Root.Variables) (g : Fin 4) (i : Fin 16) :
+    anchorsAt z (anchorPerm g i) = act g (anchorsAt z i) := by
+  fin_cases g <;> fin_cases i <;> apply Prod.ext <;>
+    simp [act,anchorPerm,anchorsAt,reflectX,reflectY,antipode]
+
+/-- Nine representative center faces. The final face has strict slack. -/
+def seed : Fin 9 → List (Fin 26) :=
+  ![[1,2,17],[1,16,17],[3,4,18],[3,17,18],[17,18,24],[0,1,16],[16,17,24],[18,24,25],[2,3,17]]
+
+def seedWitness (z : Root.Variables) : Fin 9 → Point :=
+  let q := Root.quarter z
+  ![q.w1,top1 z,circum q.c3 q.c4 q.c18,q.w3,top2 z,dropR q.c1 (z 2),
+    dropR q.c17 (z 2),dropR q.c18 (z 2),(417/1000,568/1000)]
+
+def slackBound (i : Fin 26) : Bounds :=
+  let dx := subBounds (pointBounds (417/1000)) (vertexBounds i.val).1
+  let dy := subBounds (pointBounds (568/1000)) (vertexBounds i.val).2
+  addBounds (mulBounds dx dx) (mulBounds dy dy)
+
+theorem slack_rod (z : Root.Variables) (hz : z ∈ Root.box) (i : Fin 26)
+    (h : (slackBound i).hi ≤ (ib 100000 5508 5509).lo) :
+    sqDist (seedWitness z 8) (centersAt z i) ≤ z 2 := by
+  obtain ⟨hx,hy⟩ := (enclose z hz).2 i.val
+  rw [vertex_center] at hx hy
+  have dx := subBounds_contains (pointBounds_contains (417/1000)) hx
+  have dy := subBounds_contains (pointBounds_contains (568/1000)) hy
+  have bd := addBounds_contains (mulBounds_contains dx dx) (mulBounds_contains dy dy)
+  have d : sqDist (seedWitness z 8) (centersAt z i) ≤ ((slackBound i).hi : ℝ) := by
+    simpa [sqDist,seedWitness,pow_two,slackBound] using bd.2
+  have tab := (enclose z hz).1.t
+  exact d.trans ((show ((slackBound i).hi : ℝ) ≤ ((ib 100000 5508 5509).lo : ℝ) by
+    exact_mod_cast h).trans tab.1)
+
+private theorem triple_rod (z : Root.Variables) (w : Point) {a b c i : Fin 26}
+    (h : threeRods w (centersAt z a) (centersAt z b) (centersAt z c) (z 2))
+    (hi : i ∈ [a,b,c]) : sqDist w (centersAt z i) ≤ z 2 := by
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
+  rcases hi with rfl|rfl|rfl
+  · exact h.1.le
+  · exact h.2.1.le
+  · exact h.2.2.le
+
+theorem seeds_valid (z : Root.Variables) (hz : z ∈ Root.box) (hh : Root.residual z = 0)
+    (s : Fin 9) (i : Fin 26) (hi : i ∈ seed s) : sqDist (seedWitness z s) (centersAt z i) ≤ z 2 := by
+  have h := (quarter_facts z hz hh).2
+  fin_cases s
+  · exact triple_rod z _ (a := 1) (b := 2) (c := 17) h.w1217 hi
+  · exact triple_rod z _ (a := 1) (b := 16) (c := 17) h.w11617 hi
+  · exact triple_rod z _ (a := 3) (b := 4) (c := 18) h.w3418 hi
+  · exact triple_rod z _ (a := 3) (b := 17) (c := 18) h.w31718 hi
+  · exact triple_rod z _ (a := 17) (b := 18) (c := 24) h.w171824 hi
+  · exact triple_rod z _ (a := 0) (b := 1) (c := 16) h.w0116 hi
+  · exact triple_rod z _ (a := 16) (b := 17) (c := 24) h.w161724 hi
+  · exact triple_rod z _ (a := 18) (b := 24) (c := 25) h.w182425 hi
+  · apply slack_rod z hz i
+    change i ∈ [2,3,17] at hi
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
+    rcases hi with rfl|rfl|rfl <;> decide +kernel
+
+private theorem triple_exact (z : Root.Variables) (w : Point) {a b c i : Fin 26}
+    (h : threeRods w (centersAt z a) (centersAt z b) (centersAt z c) (z 2))
+    (hi : i ∈ [a,b,c]) : sqDist w (centersAt z i) = z 2 := by
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
+  rcases hi with rfl|rfl|rfl
+  · exact h.1
+  · exact h.2.1
+  · exact h.2.2
+
+theorem seed_tight (z : Root.Variables) (hz : z ∈ Root.box) (hh : Root.residual z = 0)
+    (s : Fin 9) (hs : s.val < 8) (i : Fin 26) (hi : i ∈ seed s) : sqDist (seedWitness z s) (centersAt z i) = z 2 := by
+  have h := (quarter_facts z hz hh).2
+  fin_cases s
+  · exact triple_exact z _ (a := 1) (b := 2) (c := 17) h.w1217 hi
+  · exact triple_exact z _ (a := 1) (b := 16) (c := 17) h.w11617 hi
+  · exact triple_exact z _ (a := 3) (b := 4) (c := 18) h.w3418 hi
+  · exact triple_exact z _ (a := 3) (b := 17) (c := 18) h.w31718 hi
+  · exact triple_exact z _ (a := 17) (b := 18) (c := 24) h.w171824 hi
+  · exact triple_exact z _ (a := 0) (b := 1) (c := 16) h.w0116 hi
+  · exact triple_exact z _ (a := 16) (b := 17) (c := 24) h.w161724 hi
+  · exact triple_exact z _ (a := 18) (b := 24) (c := 25) h.w182425 hi
+  · exact ((by decide : ¬ (8 : ℕ) < 8) hs).elim
+
+abbrev Route := Fin 9 × Fin 4
+def routes : List Route :=
+  (List.finRange 9).flatMap fun s => (List.finRange 4).map fun g => (s,g)
+def Route.vertices (r : Route) : List (Fin 26) := (seed r.1).map (perm r.2)
+def matchFace (r : Route) (i j k : Fin 26) : Bool :=
+  (r.vertices.contains i && r.vertices.contains j) && r.vertices.contains k
+
+def facesRouted : Bool := patches.all fun p => match p with
+  | .inner i j k => routes.any (fun r => matchFace r i j k)
+  | _ => true
+
+set_option maxRecDepth 4096 in
+theorem routed : facesRouted = true := by decide +kernel
+
+theorem inner_witness (z : Root.Variables) (hz : z ∈ Root.box) (hh : Root.residual z = 0)
+    (i j k : Fin 26) (h : Patch.inner i j k ∈ patches) :
+    InnerWitness z (Real.sqrt (z 2)) i j k := by
+  have hroute : routes.any (fun r => matchFace r i j k) = true :=
+    List.all_eq_true.mp routed _ h
+  obtain ⟨r,_,hs⟩ := List.any_eq_true.mp hroute
+  rcases (by simpa only [matchFace,Bool.and_eq_true,List.contains_iff_mem] using hs :
+      (i ∈ r.vertices ∧ j ∈ r.vertices) ∧ k ∈ r.vertices) with ⟨⟨hi,hj⟩,hk⟩
+  have ht := (enclose z hz).1.t.1
+  norm_num [ib] at ht
+  have r2 : (Real.sqrt (z 2))^2 = z 2 := Real.sq_sqrt (by linarith)
+  refine ⟨act r.2 (seedWitness z r.1),?_⟩
+  have each (l : Fin 26) (hl : l ∈ r.vertices) :
+      sqDist (act r.2 (seedWitness z r.1)) (centersAt z l) ≤ (Real.sqrt (z 2))^2 := by
+    obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hl
+    rw [perm_center,act_dist,r2]
+    exact seeds_valid z hz hh r.1 a ha
+  exact ⟨each i hi,each j hj,each k hk⟩
+
+end
+end DiskCovering.N26.Upper

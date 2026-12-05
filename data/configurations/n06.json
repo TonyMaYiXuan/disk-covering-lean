@@ -1,0 +1,376 @@
+{
+  "schema": "disk-covering-atlas.configuration.v1",
+  "n": 6,
+  "construction_id": "n06",
+  "coordinate_system": "standard",
+  "orientation_basis": "existing_standard",
+  "target": {
+    "center": [
+      "0",
+      "0"
+    ],
+    "radius": "1"
+  },
+  "radius": {
+    "interval": {
+      "lower": "0.55590521141658870482",
+      "upper": "0.55590521141658870483"
+    },
+    "decimal": "0.55590521141658870483"
+  },
+  "centers": [
+    {
+      "index": 0,
+      "label": "A",
+      "x": {
+        "interval": {
+          "lower": "-0.52004122474132893300",
+          "upper": "-0.52004122474132893299"
+        },
+        "decimal": "-0.52004122474132893300",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 1,
+      "label": "B",
+      "x": {
+        "interval": {
+          "lower": "0.56178743164754079733",
+          "upper": "0.56178743164754079734"
+        },
+        "decimal": "0.56178743164754079733",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 2,
+      "label": "C",
+      "x": {
+        "interval": {
+          "lower": "0.35495344809691141648",
+          "upper": "0.35495344809691141649"
+        },
+        "decimal": "0.35495344809691141649",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.57254825565933257185",
+          "upper": "0.57254825565933257186"
+        },
+        "decimal": "0.57254825565933257185",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 3,
+      "label": "D",
+      "x": {
+        "interval": {
+          "lower": "-0.46240867294618500675",
+          "upper": "-0.46240867294618500674"
+        },
+        "decimal": "-0.46240867294618500675",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.69075872423301750532",
+          "upper": "0.69075872423301750533"
+        },
+        "decimal": "0.69075872423301750532",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 4,
+      "label": "C'",
+      "x": {
+        "interval": {
+          "lower": "0.35495344809691141648",
+          "upper": "0.35495344809691141649"
+        },
+        "decimal": "0.35495344809691141649",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.57254825565933257186",
+          "upper": "-0.57254825565933257185"
+        },
+        "decimal": "-0.57254825565933257185",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 5,
+      "label": "D'",
+      "x": {
+        "interval": {
+          "lower": "-0.46240867294618500675",
+          "upper": "-0.46240867294618500674"
+        },
+        "decimal": "-0.46240867294618500675",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.69075872423301750533",
+          "upper": "-0.69075872423301750532"
+        },
+        "decimal": "-0.69075872423301750532",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "boundary_anchors": [
+    {
+      "center_indices": [
+        0,
+        3
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.92436159443758560000",
+          "upper": "-0.92436159443758559999"
+        },
+        "decimal": "-0.92436159443758559999",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.38151755232073467259",
+          "upper": "0.38151755232073467260"
+        },
+        "decimal": "0.38151755232073467260",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        3,
+        2
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.00045575145478441350",
+          "upper": "-0.00045575145478441349"
+        },
+        "decimal": "-0.00045575145478441350",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.99999989614530033804",
+          "upper": "0.99999989614530033805"
+        },
+        "decimal": "0.99999989614530033805",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        2,
+        1
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.89586777629134628165",
+          "upper": "0.89586777629134628166"
+        },
+        "decimal": "0.89586777629134628166",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.44432074833705249008",
+          "upper": "0.44432074833705249009"
+        },
+        "decimal": "0.44432074833705249008",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        1,
+        4
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.89586777629134628165",
+          "upper": "0.89586777629134628166"
+        },
+        "decimal": "0.89586777629134628166",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.44432074833705249009",
+          "upper": "-0.44432074833705249008"
+        },
+        "decimal": "-0.44432074833705249008",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        4,
+        5
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.00045575145478441350",
+          "upper": "-0.00045575145478441349"
+        },
+        "decimal": "-0.00045575145478441350",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.99999989614530033805",
+          "upper": "-0.99999989614530033804"
+        },
+        "decimal": "-0.99999989614530033805",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        5,
+        0
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.92436159443758560000",
+          "upper": "-0.92436159443758559999"
+        },
+        "decimal": "-0.92436159443758559999",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.38151755232073467260",
+          "upper": "-0.38151755232073467259"
+        },
+        "decimal": "-0.38151755232073467260",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "contact_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "boundary_contact_pairs": [
+    [
+      0,
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      0
+    ]
+  ],
+  "interior_contact_triples": [
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      1,
+      4
+    ]
+  ],
+  "interior_higher_order_contacts": [],
+  "contact_status": "certified",
+  "symmetry": {
+    "group": "Cs",
+    "status": "proved"
+  },
+  "symmetry_axes": [
+    {
+      "angle_degrees": "0",
+      "direction": {
+        "rotation_in_pi_units": "0"
+      },
+      "description": "Line through the origin at the stated exact angle from +x."
+    }
+  ],
+  "slack_disk_indices": [],
+  "slack_status": "all_active"
+}

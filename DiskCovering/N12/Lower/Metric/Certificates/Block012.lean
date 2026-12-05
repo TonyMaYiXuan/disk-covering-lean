@@ -1,0 +1,17 @@
+module
+
+public import DiskCovering.Exact.Certificate.IndexedListBlocks
+public import DiskCovering.N12.Lower.Metric.Certificates.Inputs
+meta import DiskCovering.Exact.Certificate.IndexedListBlocks
+meta import DiskCovering.N12.Lower.Metric.Certificates.Inputs
+
+@[expose] public section
+namespace DiskCovering.N12.Metric
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem metricCertificates12_checked :
+    metricCertificates12.all FarkasInput.check = true := by native_decide
+
+end DiskCovering.N12.Metric

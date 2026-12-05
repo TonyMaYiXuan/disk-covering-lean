@@ -1,0 +1,14 @@
+module
+
+public import DiskCovering.N25.Lower.Classification.B16CoreData
+meta import DiskCovering.N25.Lower.Classification.B16CoreData
+
+@[expose] public section
+
+/-! Actual chord-count shard 3; full model and same certificate. -/
+namespace DiskCovering.N25.Classification.B16CoreChecks
+open B16CoreModel B16CoreData
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+theorem degree3 : checkDegree actual 3 = true := by native_decide
+end DiskCovering.N25.Classification.B16CoreChecks

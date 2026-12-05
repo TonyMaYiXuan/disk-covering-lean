@@ -1,0 +1,22 @@
+module
+
+public import DiskCovering.N23.Lower.Residual.Source
+meta import DiskCovering.N23.Lower.Residual.Source
+
+@[expose] public section
+
+namespace DiskCovering.N23.Residual.AreaBlock037
+
+def code : CompactData.Payload := ⟨1385, "8 4 7 f n 7 1 2 2 2 4 2 2 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 rs 39 n0 mi ip gg gl kb j5 fq fm la hy dk di mi h9 ao bw av av bx ap gy lx dj di hb kz fr ft ib 5c 5j 69 94 5b 9a 8w 45 7e 8u 5k 9a 8w 4b 75 5k 6q 75 7z 5h 8n aj 7a 8s 5n 6s 7g 8h 5e 9c bk 8g ao 5f 5f 6n bl 66 e7 ht br ho 5n 52 85 52 5p 87 67 bp eh 5f 5d 6k i0 hl bj 5c 8k 9b 69 5g 6f ak aa 7f 5s 7t as 5y 6r 9q b7 8r dd a8 8b a1 ce g6 fg fp cf fo 82 af ad f -1d 10 e p 4 w -v -g 1b 1c -g -u 14 d 17 2wt7cp 1lf9rta8 4 8 f n 7 1 2 2 3 1 2 4 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 dw 39 ds aw 8r 7j 7o 9y 9h 7k 7n bf 95 61 5m 5o 5t 84 cy b6 7q 6f 6k a9 8l 5i 6b 5r 5n 6a 5a 7y 23 2k 2k 7w 33 8u 7q 29 7h 3t 2i 3t 3v 28 3b 2h 35 35 3v 2r 4f 57 3o 4k 2q 31 3n 53 2j 5t 8b 58 7i 2l 2m 35 2l 6m 7a 29 2f 2l 6l 6c 28 4i 2f 4q 4e 24 42 2g 2g 2p 5s 31 6u 84 4x 85 2q 2g 3s 2g 2s 3t 2c 35 3j 2x 5e 5v 4b 4b 53 5t 77 83 4t 2o 51 2f 2s 36 5n 82 87 f -1e w g g -e 4 16 f -19 10 1 -3 s q 9 a3v0ghr cre66i9s 4 9 f n 7 1 2 2 3 1 4 2 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 dw 39 bj b5 98 8b 8e aa 9q 86 85 bp 8n 68 5f 5f 60 7h cd cz 7p 5r 61 5k 5q 68 63 8s b9 7i 7i 8e 2k 2o 2o 4g 2i 4h 45 20 3t 3z 2l 3t 3r 22 39 2m 3c 38 3y 2r 4d 4w 3j 4d 2t 36 3m 50 2d 5l 71 4n 71 2o 2o 2x 2d 5t 6c 2g 2b 2q 5z 63 2l 6x 2q 7x 74 2m 75 2s 2e 3i 2d 2t 3k 2t 5s 6z 2r 2m 2w 7h 7y 4h 2f 3a 48 2k 2w 3s 4e 44 5h 5g 5o 6f 4c 2t 4c 2x 54 57 6o 5e 72 f -h s c c -d 9 1f p -20 d w v -1 -6 v 4rgowut 6dp3394w 4 a f n 7 1 2 2 3 2 1 4 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 dw 39 c6 ax 8m 7e 7j 9z 96 77 7b as 8p 5r 5k 5j 5q 8m ar 6y 6p 7x ay c3 7u 5a 6m 5w 5w 6n 5b 7v 20 2g 2l 7k 32 8i 7n 2b 7a 3x 2h 3y 3z 28 3f 2g 33 35 3w 2q 4i 5d 3r 4p 2o 2v 3m 5i 2q 6j 9j 5h 8f 2p 2o 3j 2p 5e 6c 2l 2f 2w 87 7t 4p 2i 48 4f 2d 1z 2h 47 3v 27 79 30 85 7a 2c 74 2k 2c 3j 2c 2l 3k 2g 36 3o 30 6m 7b 4j 4e 53 61 72 83 70 5e 6z 2x 2f 37 2t 6p 6z f -18 w e h -e -3 11 3 -4 z -18 c s r b acdudl mywpiww 4 b f n 7 1 2 2 3 2 2 3 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 rs 39 ti pd el cj f8 jx fu bx e1 nk ic a9 9o 9l a2 ib ne d0 cd ja ja ck d7 l6 hk a9 9n be 9m d7 1s 27 2d jf 7u lq cr 39 c4 c5 6m bu 7y 3m 6t 2o 2v 2z 7b 5z 8g dn 9p ck 2l 2k 3d 65 4z 8l q2 g0 o0 3g 3f 4i 4u 5r 7z 2d 2i 33 ow o9 g2 3v 3w 4x 4a 4b 5o l7 hh i1 2v 2t 3r 53 48 6v m9 ek k5 33 2s 3i 2l 3o 4m 3o 5o 6v by 9j cw am cz dw b3 9m bt 4f 49 59 e0 jr l2 f -41 2f j 1n -15 -7 2q -1 -n n i -a e 2n 1b ni4dt spmvwn4 4 c f n 7 1 2 2 3 2 3 2 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 1jk 39 1e6 1at xz vh xv 16m wp qv so 18d yq kf n1 m1 ln 10s 11f oy om 11o 10m ls mb nd l2 xh 19l v4 rb uk 6v 79 87 r7 dk ou hk 60 ht mg bn kk fi 60 ez 8a 9x ae hr c7 i0 qc if oa 8c 7l 9w gw b7 k6 15s x5 16x 7z 7q ak a2 d8 gc 7y 7u 91 1ao 1bo 15v 7x 86 96 cv ad g7 1a8 15u 1bk 7q 7y ay bw iq md 6t 74 8g 113 12c ot 88 bb cn 87 9x bd n1 jx oz m9 pc s0 ky h6 jo he l8 kf u7 t0 zg f -3z 3c 0 2d -2h -1 51 -x -s -k -x 4p m -21 3j fu0j0z 6dp3394w 4 d f n 7 1 2 2 3 3 2 2 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 1jk 39 1a8 1a8 z3 vr w1 150 zs sj tv 1ci wu k2 i1 hk jr 10y 10q jo hf hx jy wj 1c5 ts sh zp 14w vz vq z1 a1 a2 bs id ao iu ha 7s eh id ao iv hb 7s eh aa c2 d3 gz ay ia mm f1 jr ag a8 cx nc a5 px 10l m5 11x a2 9n d0 9i dy hp dx 9h ho 1c8 17y 17p 9n a1 cz a4 na pt a7 af cx 10d 11q m4 ay gy i8 c2 aa d3 mk jq f0 b6 ee iv b6 ed iv m6 h4 o4 ng n4 p0 wo wo xl n3 ne p0 h4 m5 o3 f -2p 2k m 1o -2v 5 59 -26 -24 5f 6 -32 1q p 2l 6qggir 1lf9rta8 4 e f n 7 1 2 2 4 1 2 3 0 7 0 1 7 0 6 7 1 2 7 2 3 7 3 4 7 4 5 7 5 6 7 1 dw 39 dh b8 8v 7i 7h 9m 8h 6t 6w bk 93 5p 60 5i 5e 5v 5f 7r dm am 8h 77 7e ar 8v 69 5s 5v 69 8i 2f 2q 2x 6p 2m 7g 6r 29 6b 44 2j 46 47 28 3i 2l 33 32 40 2m 4f 4z 3l 4u 2o 2t 39 5u 30 6y 8r 5i 8n 2u 2g 3u 2h 2u 3t 2x 7v 8s 27 2n 2n 7t 7i 2c 43 2k 49 45 2c 3o 2l 2x 32 4u 2j 5h 6l 4d 6p 2n 2r 35 2n 35 43 31 4r 5l 4k 3u 4n 5t 7o 7m 57 2y 5i 2f 33 3g 50 6t 6z f -1f t g p -d -4 q r b -1d v 2 7 18 e amfohvr cre66i9s"⟩
+attribute [irreducible] code
+
+def parsed : Option (List Record) := Decode.rows code
+attribute [irreducible] parsed
+
+theorem parsed_binding : parsed = Decode.rows code := by unfold parsed; rfl
+
+theorem decoded_size : (parsed.map List.length) = some 8 := by
+  rw [parsed_binding]
+  native_decide
+
+end DiskCovering.N23.Residual.AreaBlock037

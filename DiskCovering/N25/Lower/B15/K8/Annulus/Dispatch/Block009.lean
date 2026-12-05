@@ -1,0 +1,85 @@
+module
+
+public import DiskCovering.N25.Lower.B15.K8.Annulus.RouteModel
+public import DiskCovering.N25.Lower.B15.K8.Annulus.Headers.Catalog
+meta import DiskCovering.N25.Lower.B15.K8.Annulus.Headers.Catalog
+
+@[expose] public section
+
+namespace DiskCovering.N25.B15.EightAnnulus.Dispatch.Block009
+
+open Routing
+
+private def row00 : Spelling := ⟨37159,.window [.rise 1, .linked 2 9 3 4, .linked 9 0 6 7, .rise 0]⟩
+private def row01 : Spelling := ⟨37163,.window [.rise 1, .linked 2 9 3 4, .linked 9 0 6 7, .rise 0]⟩
+private def row02 : Spelling := ⟨37167,.window [.rise 1, .linked 2 9 3 4, .linked 9 0 6 7, .rise 0]⟩
+private def row03 : Spelling := ⟨37183,.window [.rise 9, .rise 10, .same 11 0 7, .rise 0, .rise 1, .linked 2 9 3 4]⟩
+private def row04 : Spelling := ⟨37187,.source ⟨176, ⟨⟨11,false⟩,#[0, 0, 0, 0, 0, 0, 18, 19, 20, 0]⟩⟩⟩
+private def row05 : Spelling := ⟨37283,.window [.rise 2, .linked 3 10 3 4, .linked 10 2 4 3]⟩
+private def row06 : Spelling := ⟨37287,.window [.rise 2, .linked 3 10 3 4, .linked 10 2 4 3]⟩
+private def row07 : Spelling := ⟨38299,.window [.linked 0 7 7 6, .rise 7, .linked 8 0 6 7]⟩
+private def row08 : Spelling := ⟨38319,.window [.rise 7, .linked 8 0 6 7, .linked 0 7 7 6]⟩
+private def row09 : Spelling := ⟨38323,.window [.rise 7, .linked 8 0 6 7, .linked 0 7 7 6]⟩
+private def row10 : Spelling := ⟨38339,.window [.rise 1, .rise 2, .rise 3, .rise 4, .same 5 9 5, .rise 9, .same 10 0 7, .rise 0]⟩
+private def row11 : Spelling := ⟨38343,.source ⟨0, ⟨⟨0,false⟩,#[0, 0, 0, 0, 0, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row12 : Spelling := ⟨38347,.window [.rise 5, .linked 6 13 5 6, .linked 13 5 6 5]⟩
+private def row13 : Spelling := ⟨38359,.window [.same 10 0 7, .rise 0, .rise 1, .rise 2, .rise 3, .rise 4, .same 5 10 5]⟩
+private def row14 : Spelling := ⟨38363,.window [.rise 1, .rise 2, .rise 3, .rise 4, .same 5 10 5, .rise 10, .same 11 0 7, .rise 0]⟩
+private def row15 : Spelling := ⟨38367,.window [.rise 5, .linked 6 13 5 6, .linked 13 5 6 5]⟩
+private def row16 : Spelling := ⟨38419,.window [.rise 7, .linked 8 0 6 7, .linked 0 7 7 6]⟩
+private def row17 : Spelling := ⟨38423,.window [.rise 7, .linked 8 0 6 7, .linked 0 7 7 6]⟩
+private def row18 : Spelling := ⟨38439,.source ⟨176, ⟨⟨7,true⟩,#[0, 0, 0, 0, 0, 0, 22, 21, 20, 0]⟩⟩⟩
+private def row19 : Spelling := ⟨38443,.source ⟨174, ⟨⟨0,false⟩,#[0, 0, 0, 0, 0, 0, 20, 21, 22, 0]⟩⟩⟩
+private def row20 : Spelling := ⟨38447,.source ⟨175, ⟨⟨0,false⟩,#[0, 0, 0, 0, 0, 0, 20, 21, 22, 0]⟩⟩⟩
+private def row21 : Spelling := ⟨38459,.window [.rise 3, .linked 4 10 4 5, .same 10 0 7, .rise 0, .rise 1, .rise 2]⟩
+private def row22 : Spelling := ⟨38463,.source ⟨30, ⟨⟨5,true⟩,#[0, 0, 0, 0, 22, 21, 20, 19, 0, 0]⟩⟩⟩
+private def row23 : Spelling := ⟨38467,.source ⟨174, ⟨⟨7,true⟩,#[0, 0, 0, 0, 0, 0, 22, 21, 20, 0]⟩⟩⟩
+private def row24 : Spelling := ⟨38483,.window [.rise 3, .linked 4 11 4 5, .same 11 0 7, .rise 0, .rise 1, .rise 2]⟩
+private def row25 : Spelling := ⟨38487,.source ⟨175, ⟨⟨5,true⟩,#[0, 0, 0, 0, 0, 0, 21, 20, 19, 0]⟩⟩⟩
+private def row26 : Spelling := ⟨38539,.window [.rise 3, .same 4 8 4, .linked 8 0 6 7, .rise 0, .rise 1, .rise 2]⟩
+private def row27 : Spelling := ⟨38543,.window [.rise 3, .same 4 8 4, .linked 8 0 6 7, .rise 0, .rise 1, .rise 2]⟩
+private def row28 : Spelling := ⟨38547,.window [.rise 3, .same 4 8 4, .linked 8 0 6 7, .rise 0, .rise 1, .rise 2]⟩
+private def row29 : Spelling := ⟨38559,.window [.rise 3, .linked 4 10 4 5, .same 10 0 7, .rise 0, .rise 1, .rise 2]⟩
+private def row30 : Spelling := ⟨38563,.source ⟨29, ⟨⟨0,false⟩,#[0, 0, 0, 0, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row31 : Spelling := ⟨38567,.source ⟨30, ⟨⟨0,false⟩,#[0, 0, 0, 0, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row32 : Spelling := ⟨38583,.window [.rise 3, .linked 4 11 4 5, .same 11 0 7, .rise 0, .rise 1, .rise 2]⟩
+private def row33 : Spelling := ⟨38587,.source ⟨174, ⟨⟨5,true⟩,#[0, 0, 0, 0, 0, 0, 21, 20, 19, 0]⟩⟩⟩
+private def row34 : Spelling := ⟨38659,.window [.rise 3, .same 4 9 4, .linked 9 0 6 7, .rise 0, .rise 1, .rise 2]⟩
+private def row35 : Spelling := ⟨38663,.window [.rise 3, .same 4 9 4, .linked 9 0 6 7, .rise 0, .rise 1, .rise 2]⟩
+private def row36 : Spelling := ⟨38667,.window [.rise 3, .same 4 9 4, .linked 9 0 6 7, .rise 0, .rise 1, .rise 2]⟩
+private def row37 : Spelling := ⟨38683,.window [.rise 3, .linked 4 11 4 5, .same 11 0 7, .rise 0, .rise 1, .rise 2]⟩
+private def row38 : Spelling := ⟨38687,.source ⟨176, ⟨⟨13,false⟩,#[0, 0, 0, 0, 0, 0, 19, 20, 21, 0]⟩⟩⟩
+private def row39 : Spelling := ⟨38919,.window [.rise 7, .linked 8 0 6 7, .linked 0 7 7 6]⟩
+private def row40 : Spelling := ⟨38923,.window [.rise 7, .linked 8 0 6 7, .linked 0 7 7 6]⟩
+private def row41 : Spelling := ⟨38939,.source ⟨176, ⟨⟨7,true⟩,#[0, 0, 0, 0, 0, 0, 22, 21, 20, 0]⟩⟩⟩
+private def row42 : Spelling := ⟨38943,.source ⟨174, ⟨⟨0,false⟩,#[0, 0, 0, 0, 0, 0, 20, 21, 22, 0]⟩⟩⟩
+private def row43 : Spelling := ⟨38947,.source ⟨175, ⟨⟨0,false⟩,#[0, 0, 0, 0, 0, 0, 20, 21, 22, 0]⟩⟩⟩
+private def row44 : Spelling := ⟨38959,.window [.rise 1, .rise 2, .rise 3, .rise 4, .rise 5, .same 6 10 5, .same 10 0 7, .rise 0]⟩
+private def row45 : Spelling := ⟨38963,.source ⟨31, ⟨⟨0,false⟩,#[0, 0, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row46 : Spelling := ⟨38967,.source ⟨174, ⟨⟨7,true⟩,#[0, 0, 0, 0, 0, 0, 22, 21, 20, 0]⟩⟩⟩
+private def row47 : Spelling := ⟨38983,.window [.rise 1, .rise 2, .rise 3, .rise 4, .rise 5, .same 6 11 5, .same 11 0 7, .rise 0]⟩
+private def row48 : Spelling := ⟨38987,.source ⟨176, ⟨⟨0,false⟩,#[0, 0, 0, 0, 0, 0, 20, 21, 22, 0]⟩⟩⟩
+private def row49 : Spelling := ⟨39039,.source ⟨178, ⟨⟨0,false⟩,#[0, 0, 3, 0, 0, 19, 20, 21, 22, 0]⟩⟩⟩
+private def row50 : Spelling := ⟨39043,.source ⟨3, ⟨⟨0,false⟩,#[0, 0, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row51 : Spelling := ⟨39047,.source ⟨177, ⟨⟨0,false⟩,#[0, 0, 0, 0, 0, 19, 20, 21, 22, 0]⟩⟩⟩
+private def row52 : Spelling := ⟨39059,.source ⟨32, ⟨⟨0,false⟩,#[0, 0, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row53 : Spelling := ⟨39063,.source ⟨9, ⟨⟨0,false⟩,#[0, 16, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row54 : Spelling := ⟨39067,.source ⟨5, ⟨⟨0,false⟩,#[0, 16, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row55 : Spelling := ⟨39083,.source ⟨43, ⟨⟨0,false⟩,#[0, 0, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row56 : Spelling := ⟨39087,.source ⟨6, ⟨⟨0,false⟩,#[0, 16, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row57 : Spelling := ⟨39159,.window [.linked 3 9 3 4, .rise 9, .same 10 0 7, .rise 0, .rise 1, .rise 2]⟩
+private def row58 : Spelling := ⟨39163,.source ⟨50, ⟨⟨0,false⟩,#[0, 0, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row59 : Spelling := ⟨39167,.source ⟨43, ⟨⟨13,false⟩,#[0, 0, 16, 17, 18, 19, 20, 21, 0, 0]⟩⟩⟩
+private def row60 : Spelling := ⟨39183,.source ⟨1, ⟨⟨0,false⟩,#[0, 0, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row61 : Spelling := ⟨39187,.source ⟨10, ⟨⟨0,false⟩,#[0, 16, 17, 18, 19, 20, 21, 22, 0, 0]⟩⟩⟩
+private def row62 : Spelling := ⟨39283,.window [.linked 3 10 3 4, .rise 10, .same 11 0 7, .rise 0, .rise 1, .rise 2]⟩
+private def row63 : Spelling := ⟨39539,.window [.linked 1 7 2 3, .rise 7, .linked 8 0 6 7, .rise 0]⟩
+
+@[no_expose] def rows : List Spelling := [row00, row01, row02, row03, row04, row05, row06, row07, row08, row09, row10, row11, row12, row13, row14, row15, row16, row17, row18, row19, row20, row21, row22, row23, row24, row25, row26, row27, row28, row29, row30, row31, row32, row33, row34, row35, row36, row37, row38, row39, row40, row41, row42, row43, row44, row45, row46, row47, row48, row49, row50, row51, row52, row53, row54, row55, row56, row57, row58, row59, row60, row61, row62, row63]
+
+theorem actual_check : (fun l : List Routing.Spelling => l.all (Routing.Spelling.check Headers.bank)) (rows) = true := by
+  native_decide
+
+attribute [irreducible] rows
+
+end DiskCovering.N25.B15.EightAnnulus.Dispatch.Block009

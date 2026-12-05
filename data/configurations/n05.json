@@ -1,0 +1,316 @@
+{
+  "schema": "disk-covering-atlas.configuration.v1",
+  "n": 5,
+  "construction_id": "n05",
+  "coordinate_system": "standard",
+  "orientation_basis": "classical_horizontal_axis",
+  "target": {
+    "center": [
+      "0",
+      "0"
+    ],
+    "radius": "1"
+  },
+  "radius": {
+    "interval": {
+      "lower": "0.60938286408070965467",
+      "upper": "0.60938286408070965468"
+    },
+    "decimal": "0.60938286408070965468"
+  },
+  "centers": [
+    {
+      "index": 0,
+      "label": "0",
+      "x": {
+        "interval": {
+          "lower": "0.51427328620666851758",
+          "upper": "0.51427328620666851759"
+        },
+        "decimal": "0.51427328620666851758",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.36799053594180883617",
+          "upper": "0.36799053594180883618"
+        },
+        "decimal": "0.36799053594180883617",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 1,
+      "label": "1",
+      "x": {
+        "interval": {
+          "lower": "-0.25442212700056883185",
+          "upper": "-0.25442212700056883184"
+        },
+        "decimal": "-0.25442212700056883184",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.75094733920382044798",
+          "upper": "0.75094733920382044799"
+        },
+        "decimal": "0.75094733920382044799",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 2,
+      "label": "2",
+      "x": {
+        "interval": {
+          "lower": "-0.58083629166737261952",
+          "upper": "-0.58083629166737261951"
+        },
+        "decimal": "-0.58083629166737261951",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 3,
+      "label": "3",
+      "x": {
+        "interval": {
+          "lower": "-0.25442212700056883185",
+          "upper": "-0.25442212700056883184"
+        },
+        "decimal": "-0.25442212700056883184",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.75094733920382044799",
+          "upper": "-0.75094733920382044798"
+        },
+        "decimal": "-0.75094733920382044799",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 4,
+      "label": "4",
+      "x": {
+        "interval": {
+          "lower": "0.51427328620666851758",
+          "upper": "0.51427328620666851759"
+        },
+        "decimal": "0.51427328620666851758",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.36799053594180883618",
+          "upper": "-0.36799053594180883617"
+        },
+        "decimal": "-0.36799053594180883617",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "boundary_anchors": [
+    {
+      "center_indices": [
+        4,
+        0
+      ],
+      "provenance": "Neville–Bezdek boundary join",
+      "x": {
+        "interval": {
+          "lower": "1",
+          "upper": "1"
+        },
+        "decimal": "1.00000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        0,
+        1
+      ],
+      "provenance": "Neville–Bezdek boundary join",
+      "x": {
+        "interval": {
+          "lower": "0.32273543251396463647",
+          "upper": "0.32273543251396463648"
+        },
+        "decimal": "0.32273543251396463648",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.94648921842777700906",
+          "upper": "0.94648921842777700907"
+        },
+        "decimal": "0.94648921842777700907",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        1,
+        2
+      ],
+      "provenance": "Neville–Bezdek boundary join",
+      "x": {
+        "interval": {
+          "lower": "-0.83157968651510230016",
+          "upper": "-0.83157968651510230015"
+        },
+        "decimal": "-0.83157968651510230016",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.55540545997986388690",
+          "upper": "0.55540545997986388691"
+        },
+        "decimal": "0.55540545997986388690",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        2,
+        3
+      ],
+      "provenance": "Neville–Bezdek boundary join",
+      "x": {
+        "interval": {
+          "lower": "-0.83157968651510230016",
+          "upper": "-0.83157968651510230015"
+        },
+        "decimal": "-0.83157968651510230016",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.55540545997986388691",
+          "upper": "-0.55540545997986388690"
+        },
+        "decimal": "-0.55540545997986388690",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        3,
+        4
+      ],
+      "provenance": "Neville–Bezdek boundary join",
+      "x": {
+        "interval": {
+          "lower": "0.32273543251396463647",
+          "upper": "0.32273543251396463648"
+        },
+        "decimal": "0.32273543251396463648",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.94648921842777700907",
+          "upper": "-0.94648921842777700906"
+        },
+        "decimal": "-0.94648921842777700907",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "contact_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      4
+    ]
+  ],
+  "boundary_contact_pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      0,
+      4
+    ]
+  ],
+  "interior_contact_triples": [
+    [
+      0,
+      2,
+      4
+    ]
+  ],
+  "interior_higher_order_contacts": [],
+  "contact_status": "certified",
+  "symmetry": {
+    "group": "Cs",
+    "status": "proved"
+  },
+  "symmetry_axes": [
+    {
+      "angle_degrees": "0",
+      "direction": {
+        "rotation_in_pi_units": "0"
+      },
+      "description": "Reflection axis"
+    }
+  ],
+  "slack_disk_indices": [],
+  "slack_status": "all_active"
+}

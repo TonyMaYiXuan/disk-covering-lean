@@ -1,0 +1,214 @@
+{
+  "schema": "disk-covering-atlas.configuration.v1",
+  "n": 3,
+  "construction_id": "n03",
+  "coordinate_system": "standard",
+  "orientation_basis": "classical_horizontal_axis",
+  "target": {
+    "center": [
+      "0",
+      "0"
+    ],
+    "radius": "1"
+  },
+  "radius": {
+    "interval": {
+      "lower": "0.86602540378443864676",
+      "upper": "0.86602540378443864677"
+    },
+    "decimal": "0.86602540378443864676"
+  },
+  "centers": [
+    {
+      "index": 0,
+      "label": "0",
+      "x": {
+        "interval": {
+          "lower": "0.5",
+          "upper": "0.5"
+        },
+        "decimal": "0.50000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 1,
+      "label": "1",
+      "x": {
+        "interval": {
+          "lower": "-0.25",
+          "upper": "-0.25"
+        },
+        "decimal": "-0.25000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.43301270189221932338",
+          "upper": "0.43301270189221932339"
+        },
+        "decimal": "0.43301270189221932338",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 2,
+      "label": "2",
+      "x": {
+        "interval": {
+          "lower": "-0.25",
+          "upper": "-0.25"
+        },
+        "decimal": "-0.25000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.43301270189221932339",
+          "upper": "-0.43301270189221932338"
+        },
+        "decimal": "-0.43301270189221932338",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "boundary_anchors": [
+    {
+      "center_indices": [
+        0,
+        1
+      ],
+      "provenance": "Exact boundary incidence",
+      "x": {
+        "interval": {
+          "lower": "0.5",
+          "upper": "0.5"
+        },
+        "decimal": "0.50000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.86602540378443864676",
+          "upper": "0.86602540378443864677"
+        },
+        "decimal": "0.86602540378443864676",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        1,
+        2
+      ],
+      "provenance": "Exact boundary incidence",
+      "x": {
+        "interval": {
+          "lower": "-1",
+          "upper": "-1"
+        },
+        "decimal": "-1.00000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        0,
+        2
+      ],
+      "provenance": "Exact boundary incidence",
+      "x": {
+        "interval": {
+          "lower": "0.5",
+          "upper": "0.5"
+        },
+        "decimal": "0.50000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.86602540378443864677",
+          "upper": "-0.86602540378443864676"
+        },
+        "decimal": "-0.86602540378443864676",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "contact_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "boundary_contact_pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "interior_contact_triples": [],
+  "interior_higher_order_contacts": [],
+  "contact_status": "exact",
+  "symmetry": {
+    "group": "D3",
+    "status": "proved"
+  },
+  "symmetry_axes": [
+    {
+      "angle_degrees": "0",
+      "direction": {
+        "rotation_in_pi_units": "0"
+      },
+      "description": "Reflection axis"
+    },
+    {
+      "angle_degrees": "60",
+      "direction": {
+        "rotation_in_pi_units": "1/3"
+      },
+      "description": "Reflection axis"
+    },
+    {
+      "angle_degrees": "120",
+      "direction": {
+        "rotation_in_pi_units": "2/3"
+      },
+      "description": "Reflection axis"
+    }
+  ],
+  "slack_disk_indices": [],
+  "slack_status": "all_active"
+}

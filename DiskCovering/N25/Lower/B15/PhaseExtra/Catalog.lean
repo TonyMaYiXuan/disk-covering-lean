@@ -1,0 +1,1176 @@
+module
+
+public import DiskCovering.N25.Lower.B15.PhaseArea.Catalog
+public import DiskCovering.Exact.Certificate.IndexedListBlocks
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block000
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block001
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block002
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block003
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block004
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block005
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block006
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block007
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block008
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block009
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block010
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block011
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block012
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block013
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block014
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block015
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block016
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block017
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block018
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block019
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block020
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block021
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block022
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block023
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block024
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block025
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block026
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block027
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block028
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block029
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block030
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block031
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block032
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block033
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block034
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block035
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block036
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block037
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block038
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block039
+public import DiskCovering.N25.Lower.B15.PhaseExtra.Block040
+
+@[expose] public section
+
+namespace DiskCovering.N25.B15.PhaseExtra
+
+abbrev Row := PhaseExtra.Priced
+abbrev accept : Row → Bool := PhaseExtra.ok
+
+/-- Supply the checked blocks in the original row order. Each member can
+be the `checkedRows` from a packed block, or a checked plain list. A block
+that references checked source certificates can prove the source part from
+those theorems, evaluate the new finite conditions once for the block, and
+combine the two proofs into `rows.all accept = true`. -/
+def blocks : List {rows : List Row // rows.all accept = true} := [
+    ⟨Block000.publication.val.rows,Block000.publication.val.checked⟩,
+    ⟨Block001.publication.val.rows,Block001.publication.val.checked⟩,
+    ⟨Block002.publication.val.rows,Block002.publication.val.checked⟩,
+    ⟨Block003.publication.val.rows,Block003.publication.val.checked⟩,
+    ⟨Block004.publication.val.rows,Block004.publication.val.checked⟩,
+    ⟨Block005.publication.val.rows,Block005.publication.val.checked⟩,
+    ⟨Block006.publication.val.rows,Block006.publication.val.checked⟩,
+    ⟨Block007.publication.val.rows,Block007.publication.val.checked⟩,
+    ⟨Block008.publication.val.rows,Block008.publication.val.checked⟩,
+    ⟨Block009.publication.val.rows,Block009.publication.val.checked⟩,
+    ⟨Block010.publication.val.rows,Block010.publication.val.checked⟩,
+    ⟨Block011.publication.val.rows,Block011.publication.val.checked⟩,
+    ⟨Block012.publication.val.rows,Block012.publication.val.checked⟩,
+    ⟨Block013.publication.val.rows,Block013.publication.val.checked⟩,
+    ⟨Block014.publication.val.rows,Block014.publication.val.checked⟩,
+    ⟨Block015.publication.val.rows,Block015.publication.val.checked⟩,
+    ⟨Block016.publication.val.rows,Block016.publication.val.checked⟩,
+    ⟨Block017.publication.val.rows,Block017.publication.val.checked⟩,
+    ⟨Block018.publication.val.rows,Block018.publication.val.checked⟩,
+    ⟨Block019.publication.val.rows,Block019.publication.val.checked⟩,
+    ⟨Block020.publication.val.rows,Block020.publication.val.checked⟩,
+    ⟨Block021.publication.val.rows,Block021.publication.val.checked⟩,
+    ⟨Block022.publication.val.rows,Block022.publication.val.checked⟩,
+    ⟨Block023.publication.val.rows,Block023.publication.val.checked⟩,
+    ⟨Block024.publication.val.rows,Block024.publication.val.checked⟩,
+    ⟨Block025.publication.val.rows,Block025.publication.val.checked⟩,
+    ⟨Block026.publication.val.rows,Block026.publication.val.checked⟩,
+    ⟨Block027.publication.val.rows,Block027.publication.val.checked⟩,
+    ⟨Block028.publication.val.rows,Block028.publication.val.checked⟩,
+    ⟨Block029.publication.val.rows,Block029.publication.val.checked⟩,
+    ⟨Block030.publication.val.rows,Block030.publication.val.checked⟩,
+    ⟨Block031.publication.val.rows,Block031.publication.val.checked⟩,
+    ⟨Block032.publication.val.rows,Block032.publication.val.checked⟩,
+    ⟨Block033.publication.val.rows,Block033.publication.val.checked⟩,
+    ⟨Block034.publication.val.rows,Block034.publication.val.checked⟩,
+    ⟨Block035.publication.val.rows,Block035.publication.val.checked⟩,
+    ⟨Block036.publication.val.rows,Block036.publication.val.checked⟩,
+    ⟨Block037.publication.val.rows,Block037.publication.val.checked⟩,
+    ⟨Block038.publication.val.rows,Block038.publication.val.checked⟩,
+    ⟨Block039.publication.val.rows,Block039.publication.val.checked⟩,
+    ⟨Block040.publication.val.rows,Block040.publication.val.checked⟩
+  ]
+
+/-- Use the original list for consumers that locate rows by membership or key. -/
+private def checkedRows := IndexedBlocks.flattenCheckedLists accept blocks
+
+@[no_expose] def actual : List Row := checkedRows.val
+
+/-- The original list and its proof are also the whole-list `actual_check`
+export for an existing consumer that already uses that name. -/
+theorem all_checked : actual.all accept = true := checkedRows.property
+
+theorem checked_of_mem (row : Row) (member : row ∈ actual) :
+    accept row = true := List.all_eq_true.mp all_checked row member
+
+/-- Use the same ordered blocks when consumers take an original row index. -/
+def checkedTable : IndexedBlocks.Checked (fun row => accept row = true) :=
+  IndexedBlocks.ofCheckedLists accept blocks
+
+/-- Use the individual block lengths to recover a fixed source row count. -/
+theorem checkedTable_size :
+    checkedTable.val.size = (blocks.map (List.length ∘ Subtype.val)).sum :=
+  IndexedBlocks.ofCheckedLists_size accept blocks
+
+/-- Relate the indexed table size directly to `actual.length` without unfolding rows. -/
+theorem checkedTable_size_actual : checkedTable.val.size = actual.length :=
+  IndexedBlocks.ofCheckedLists_size_eq accept blocks checkedTable rfl actual rfl
+
+theorem actual_check (i : Fin checkedTable.val.size) :
+    accept (checkedTable.val.get i) = true := checkedTable.property i
+
+theorem row_binding (i : Fin checkedTable.val.size) :
+    actual[i.val]? = some (checkedTable.val.get i) := by
+  have hrows : actual = (blocks.map Subtype.val).flatten := rfl
+  rw [hrows, ← List.map_id (blocks.map Subtype.val).flatten]
+  exact IndexedBlocks.ofCheckedLists_getElem?_map accept blocks id i
+
+def directory (code : Nat) : List {ls : List Signature // Certified ls} :=
+  if code<189143 then
+    if code<133307 then
+      if code<117787 then
+        if code<116767 then
+          if code<114767 then
+            if code<114163 then
+              if code<114079 then
+                if code<114063 then
+                  if code=114059 then [PhaseExtra.slice Block000.signatures 0 1] else []
+                else if code=114063 then [PhaseExtra.slice Block000.signatures 1 2]
+                else
+                  if code=114067 then [PhaseExtra.slice Block000.signatures 3 3] else []
+              else if code=114079 then [PhaseExtra.slice Block000.signatures 6 1]
+              else
+                if code<114143 then
+                  if code=114087 then [PhaseExtra.slice Block000.signatures 7 3] else []
+                else if code=114143 then [PhaseExtra.slice Block000.signatures 10 1]
+                else
+                  []
+            else if code=114163 then [PhaseExtra.slice Block000.signatures 11 1]
+            else
+              if code<114463 then
+                if code<114183 then
+                  if code=114167 then [PhaseExtra.slice Block000.signatures 12 1] else []
+                else if code=114183 then [PhaseExtra.slice Block000.signatures 13 3]
+                else
+                  if code=114187 then [PhaseExtra.slice Block000.signatures 16 5] else []
+              else if code=114463 then [PhaseExtra.slice Block000.signatures 21 1]
+              else
+                if code<114707 then
+                  if code=114703 then [PhaseExtra.slice Block000.signatures 22 1] else []
+                else if code=114707 then [PhaseExtra.slice Block000.signatures 23 1]
+                else
+                  []
+          else if code=114767 then [PhaseExtra.slice Block000.signatures 24 1]
+          else
+            if code<116587 then
+              if code<116563 then
+                if code<115087 then
+                  if code=114787 then [PhaseExtra.slice Block000.signatures 25 1] else []
+                else if code=115087 then [PhaseExtra.slice Block000.signatures 26 1]
+                else
+                  if code=116463 then [PhaseExtra.slice Block000.signatures 27 1] else []
+              else if code=116563 then [PhaseExtra.slice Block000.signatures 28 4,PhaseExtra.slice Block001.signatures 0 3]
+              else
+                if code<116579 then
+                  if code=116567 then [PhaseExtra.slice Block001.signatures 3 3] else []
+                else if code=116579 then [PhaseExtra.slice Block001.signatures 6 1]
+                else
+                  []
+            else if code=116587 then [PhaseExtra.slice Block001.signatures 7 2]
+            else
+              if code<116667 then
+                if code<116663 then
+                  if code=116643 then [PhaseExtra.slice Block001.signatures 9 1] else []
+                else if code=116663 then [PhaseExtra.slice Block001.signatures 10 5]
+                else
+                  []
+              else if code=116667 then [PhaseExtra.slice Block001.signatures 15 4]
+              else
+                if code<116687 then
+                  if code=116683 then [PhaseExtra.slice Block001.signatures 19 1] else []
+                else if code=116687 then [PhaseExtra.slice Block001.signatures 20 2]
+                else
+                  []
+        else if code=116767 then [PhaseExtra.slice Block001.signatures 22 1]
+        else
+          if code<117183 then
+            if code<117103 then
+              if code<117067 then
+                if code<116963 then
+                  if code=116787 then [PhaseExtra.slice Block001.signatures 23 1] else []
+                else if code=116963 then [PhaseExtra.slice Block001.signatures 24 1]
+                else
+                  if code=117063 then [PhaseExtra.slice Block001.signatures 25 6] else []
+              else if code=117067 then [PhaseExtra.slice Block001.signatures 31 1,PhaseExtra.slice Block002.signatures 0 2]
+              else
+                if code<117087 then
+                  if code=117079 then [PhaseExtra.slice Block002.signatures 2 1] else []
+                else if code=117087 then [PhaseExtra.slice Block002.signatures 3 1]
+                else
+                  []
+            else if code=117103 then [PhaseExtra.slice Block002.signatures 4 1]
+            else
+              if code<117163 then
+                if code<117159 then
+                  if code=117107 then [PhaseExtra.slice Block002.signatures 5 1] else []
+                else if code=117159 then [PhaseExtra.slice Block002.signatures 6 1]
+                else
+                  []
+              else if code=117163 then [PhaseExtra.slice Block002.signatures 7 5]
+              else
+                if code<117179 then
+                  if code=117167 then [PhaseExtra.slice Block002.signatures 12 3] else []
+                else if code=117179 then [PhaseExtra.slice Block002.signatures 15 1]
+                else
+                  []
+          else if code=117183 then [PhaseExtra.slice Block002.signatures 16 3]
+          else
+            if code<117563 then
+              if code<117263 then
+                if code<117203 then
+                  if code=117187 then [PhaseExtra.slice Block002.signatures 19 1] else []
+                else if code=117203 then [PhaseExtra.slice Block002.signatures 20 1]
+                else
+                  if code=117207 then [PhaseExtra.slice Block002.signatures 21 2] else []
+              else if code=117263 then [PhaseExtra.slice Block002.signatures 23 1]
+              else
+                if code<117307 then
+                  if code=117287 then [PhaseExtra.slice Block002.signatures 24 3] else []
+                else if code=117307 then [PhaseExtra.slice Block002.signatures 27 2]
+                else
+                  []
+            else if code=117563 then [PhaseExtra.slice Block002.signatures 29 1]
+            else
+              if code<117607 then
+                if code<117603 then
+                  if code=117587 then [PhaseExtra.slice Block002.signatures 30 1] else []
+                else if code=117603 then [PhaseExtra.slice Block002.signatures 31 1]
+                else
+                  []
+              else if code=117607 then [PhaseExtra.slice Block003.signatures 0 1]
+              else
+                if code<117707 then
+                  if code=117687 then [PhaseExtra.slice Block003.signatures 1 1] else []
+                else if code=117707 then [PhaseExtra.slice Block003.signatures 2 1]
+                else
+                  []
+      else if code=117787 then [PhaseExtra.slice Block003.signatures 3 5]
+      else
+        if code<129567 then
+          if code<120303 then
+            if code<119287 then
+              if code<119183 then
+                if code<119063 then
+                  if code=117807 then [PhaseExtra.slice Block003.signatures 8 1] else []
+                else if code=119063 then [PhaseExtra.slice Block003.signatures 9 1]
+                else
+                  if code=119163 then [PhaseExtra.slice Block003.signatures 10 1] else []
+              else if code=119183 then [PhaseExtra.slice Block003.signatures 11 1]
+              else
+                if code<119207 then
+                  if code=119203 then [PhaseExtra.slice Block003.signatures 12 1] else []
+                else if code=119207 then [PhaseExtra.slice Block003.signatures 13 1]
+                else
+                  []
+            else if code=119287 then [PhaseExtra.slice Block003.signatures 14 1]
+            else
+              if code<120187 then
+                if code<119807 then
+                  if code=119687 then [PhaseExtra.slice Block003.signatures 15 1] else []
+                else if code=119807 then [PhaseExtra.slice Block003.signatures 16 1]
+                else
+                  if code=120063 then [PhaseExtra.slice Block003.signatures 17 1] else []
+              else if code=120187 then [PhaseExtra.slice Block003.signatures 18 4]
+              else
+                if code<120287 then
+                  if code=120263 then [PhaseExtra.slice Block003.signatures 22 1] else []
+                else if code=120287 then [PhaseExtra.slice Block003.signatures 23 4]
+                else
+                  []
+          else if code=120303 then [PhaseExtra.slice Block003.signatures 27 1]
+          else
+            if code<127287 then
+              if code<127203 then
+                if code<127183 then
+                  if code=120307 then [PhaseExtra.slice Block003.signatures 28 2] else []
+                else if code=127183 then [PhaseExtra.slice Block003.signatures 30 1]
+                else
+                  if code=127187 then [PhaseExtra.slice Block003.signatures 31 1,PhaseExtra.slice Block004.signatures 0 1] else []
+              else if code=127203 then [PhaseExtra.slice Block004.signatures 1 1]
+              else
+                if code<127267 then
+                  if code=127207 then [PhaseExtra.slice Block004.signatures 2 1] else []
+                else if code=127267 then [PhaseExtra.slice Block004.signatures 3 2]
+                else
+                  []
+            else if code=127287 then [PhaseExtra.slice Block004.signatures 5 1]
+            else
+              if code<129063 then
+                if code<127687 then
+                  if code=127587 then [PhaseExtra.slice Block004.signatures 6 1] else []
+                else if code=127687 then [PhaseExtra.slice Block004.signatures 7 1]
+                else
+                  []
+              else if code=129063 then [PhaseExtra.slice Block004.signatures 8 2]
+              else
+                if code<129563 then
+                  if code=129087 then [PhaseExtra.slice Block004.signatures 10 1] else []
+                else if code=129563 then [PhaseExtra.slice Block004.signatures 11 1]
+                else
+                  []
+        else if code=129567 then [PhaseExtra.slice Block004.signatures 12 1]
+        else
+          if code<132187 then
+            if code<129807 then
+              if code<129687 then
+                if code<129663 then
+                  if code=129587 then [PhaseExtra.slice Block004.signatures 13 1] else []
+                else if code=129663 then [PhaseExtra.slice Block004.signatures 14 1]
+                else
+                  if code=129683 then [PhaseExtra.slice Block004.signatures 15 4] else []
+              else if code=129687 then [PhaseExtra.slice Block004.signatures 19 5]
+              else
+                if code<129767 then
+                  if code=129703 then [PhaseExtra.slice Block004.signatures 24 1] else []
+                else if code=129767 then [PhaseExtra.slice Block004.signatures 25 1]
+                else
+                  []
+            else if code=129807 then [PhaseExtra.slice Block004.signatures 26 1]
+            else
+              if code<132063 then
+                if code<131687 then
+                  if code=131567 then [PhaseExtra.slice Block004.signatures 27 1] else []
+                else if code=131687 then [PhaseExtra.slice Block004.signatures 28 1]
+                else
+                  []
+              else if code=132063 then [PhaseExtra.slice Block004.signatures 29 1]
+              else
+                if code<132183 then
+                  if code=132163 then [PhaseExtra.slice Block004.signatures 30 2] else []
+                else if code=132183 then [PhaseExtra.slice Block005.signatures 0 1]
+                else
+                  []
+          else if code=132187 then [PhaseExtra.slice Block005.signatures 1 8]
+          else
+            if code<132783 then
+              if code<132683 then
+                if code<132567 then
+                  if code=132287 then [PhaseExtra.slice Block005.signatures 9 1] else []
+                else if code=132567 then [PhaseExtra.slice Block005.signatures 10 1]
+                else
+                  if code=132663 then [PhaseExtra.slice Block005.signatures 11 1] else []
+              else if code=132683 then [PhaseExtra.slice Block005.signatures 12 1]
+              else
+                if code<132763 then
+                  if code=132687 then [PhaseExtra.slice Block005.signatures 13 3] else []
+                else if code=132763 then [PhaseExtra.slice Block005.signatures 16 1]
+                else
+                  []
+            else if code=132783 then [PhaseExtra.slice Block005.signatures 17 3]
+            else
+              if code<133187 then
+                if code<132807 then
+                  if code=132787 then [PhaseExtra.slice Block005.signatures 20 5] else []
+                else if code=132807 then [PhaseExtra.slice Block005.signatures 25 1]
+                else
+                  []
+              else if code=133187 then [PhaseExtra.slice Block005.signatures 26 1]
+              else
+                if code<133287 then
+                  if code=133207 then [PhaseExtra.slice Block005.signatures 27 1] else []
+                else if code=133287 then [PhaseExtra.slice Block005.signatures 28 1]
+                else
+                  []
+    else if code=133307 then [PhaseExtra.slice Block005.signatures 29 1]
+    else
+      if code<179679 then
+        if code<177687 then
+          if code<176643 then
+            if code<145307 then
+              if code<142787 then
+                if code<142187 then
+                  if code=134807 then [PhaseExtra.slice Block005.signatures 30 1] else []
+                else if code=142187 then [PhaseExtra.slice Block005.signatures 31 1]
+                else
+                  if code=142687 then [PhaseExtra.slice Block006.signatures 0 1] else []
+              else if code=142787 then [PhaseExtra.slice Block006.signatures 1 1]
+              else
+                if code<144687 then
+                  if code=142807 then [PhaseExtra.slice Block006.signatures 2 1] else []
+                else if code=144687 then [PhaseExtra.slice Block006.signatures 3 1]
+                else
+                  []
+            else if code=145307 then [PhaseExtra.slice Block006.signatures 4 1]
+            else
+              if code<176579 then
+                if code<176563 then
+                  if code=176559 then [PhaseExtra.slice Block006.signatures 5 1] else []
+                else if code=176563 then [PhaseExtra.slice Block006.signatures 6 2]
+                else
+                  if code=176567 then [PhaseExtra.slice Block006.signatures 8 5] else []
+              else if code=176579 then [PhaseExtra.slice Block006.signatures 13 1]
+              else
+                if code<176587 then
+                  if code=176583 then [PhaseExtra.slice Block006.signatures 14 2] else []
+                else if code=176587 then [PhaseExtra.slice Block006.signatures 16 2]
+                else
+                  []
+          else if code=176643 then [PhaseExtra.slice Block006.signatures 18 1]
+          else
+            if code<177187 then
+              if code<176687 then
+                if code<176667 then
+                  if code=176663 then [PhaseExtra.slice Block006.signatures 19 1] else []
+                else if code=176667 then [PhaseExtra.slice Block006.signatures 20 2]
+                else
+                  if code=176683 then [PhaseExtra.slice Block006.signatures 22 4] else []
+              else if code=176687 then [PhaseExtra.slice Block006.signatures 26 4]
+              else
+                if code<177087 then
+                  if code=176963 then [PhaseExtra.slice Block006.signatures 30 1] else []
+                else if code=177087 then [PhaseExtra.slice Block006.signatures 31 1,PhaseExtra.slice Block007.signatures 0 1]
+                else
+                  []
+            else if code=177187 then [PhaseExtra.slice Block007.signatures 1 2]
+            else
+              if code<177267 then
+                if code<177207 then
+                  if code=177203 then [PhaseExtra.slice Block007.signatures 3 1] else []
+                else if code=177207 then [PhaseExtra.slice Block007.signatures 4 1]
+                else
+                  []
+              else if code=177267 then [PhaseExtra.slice Block007.signatures 5 1]
+              else
+                if code<177587 then
+                  if code=177287 then [PhaseExtra.slice Block007.signatures 6 1] else []
+                else if code=177587 then [PhaseExtra.slice Block007.signatures 7 1]
+                else
+                  []
+        else if code=177687 then [PhaseExtra.slice Block007.signatures 8 1]
+        else
+          if code<179207 then
+            if code<179143 then
+              if code<179067 then
+                if code<179043 then
+                  if code=178963 then [PhaseExtra.slice Block007.signatures 9 2] else []
+                else if code=179043 then [PhaseExtra.slice Block007.signatures 11 1]
+                else
+                  if code=179063 then [PhaseExtra.slice Block007.signatures 12 2] else []
+              else if code=179067 then [PhaseExtra.slice Block007.signatures 14 2]
+              else
+                if code<179083 then
+                  if code=179079 then [PhaseExtra.slice Block007.signatures 16 1] else []
+                else if code=179083 then [PhaseExtra.slice Block007.signatures 17 5]
+                else
+                  []
+            else if code=179143 then [PhaseExtra.slice Block007.signatures 22 1]
+            else
+              if code<179183 then
+                if code<179167 then
+                  if code=179163 then [PhaseExtra.slice Block007.signatures 23 8] else []
+                else if code=179167 then [PhaseExtra.slice Block007.signatures 31 1,PhaseExtra.slice Block008.signatures 0 3]
+                else
+                  []
+              else if code=179183 then [PhaseExtra.slice Block008.signatures 3 9]
+              else
+                if code<179203 then
+                  if code=179187 then [PhaseExtra.slice Block008.signatures 12 1] else []
+                else if code=179203 then [PhaseExtra.slice Block008.signatures 13 1]
+                else
+                  []
+          else if code=179207 then [PhaseExtra.slice Block008.signatures 14 1]
+          else
+            if code<179587 then
+              if code<179563 then
+                if code<179287 then
+                  if code=179267 then [PhaseExtra.slice Block008.signatures 15 1] else []
+                else if code=179287 then [PhaseExtra.slice Block008.signatures 16 1]
+                else
+                  if code=179463 then [PhaseExtra.slice Block008.signatures 17 1] else []
+              else if code=179563 then [PhaseExtra.slice Block008.signatures 18 4]
+              else
+                if code<179579 then
+                  if code=179567 then [PhaseExtra.slice Block008.signatures 22 3] else []
+                else if code=179579 then [PhaseExtra.slice Block008.signatures 25 1]
+                else
+                  []
+            else if code=179587 then [PhaseExtra.slice Block008.signatures 26 1]
+            else
+              if code<179659 then
+                if code<179607 then
+                  if code=179603 then [PhaseExtra.slice Block008.signatures 27 1] else []
+                else if code=179607 then [PhaseExtra.slice Block008.signatures 28 1]
+                else
+                  []
+              else if code=179659 then [PhaseExtra.slice Block008.signatures 29 1]
+              else
+                if code<179667 then
+                  if code=179663 then [PhaseExtra.slice Block008.signatures 30 2,PhaseExtra.slice Block009.signatures 0 1] else []
+                else if code=179667 then [PhaseExtra.slice Block009.signatures 1 5]
+                else
+                  []
+      else if code=179679 then [PhaseExtra.slice Block009.signatures 6 1]
+      else
+        if code<181787 then
+          if code<180103 then
+            if code<179783 then
+              if code<179707 then
+                if code<179687 then
+                  if code=179683 then [PhaseExtra.slice Block009.signatures 7 1] else []
+                else if code=179687 then [PhaseExtra.slice Block009.signatures 8 2]
+                else
+                  if code=179703 then [PhaseExtra.slice Block009.signatures 10 8] else []
+              else if code=179707 then [PhaseExtra.slice Block009.signatures 18 1]
+              else
+                if code<179767 then
+                  if code=179763 then [PhaseExtra.slice Block009.signatures 19 2] else []
+                else if code=179767 then [PhaseExtra.slice Block009.signatures 21 7]
+                else
+                  []
+            else if code=179783 then [PhaseExtra.slice Block009.signatures 28 4]
+            else
+              if code<179807 then
+                if code<179803 then
+                  if code=179787 then [PhaseExtra.slice Block010.signatures 0 1] else []
+                else if code=179803 then [PhaseExtra.slice Block010.signatures 1 2]
+                else
+                  []
+              else if code=179807 then [PhaseExtra.slice Block010.signatures 3 1]
+              else
+                if code<180087 then
+                  if code=180067 then [PhaseExtra.slice Block010.signatures 4 1] else []
+                else if code=180087 then [PhaseExtra.slice Block010.signatures 5 7]
+                else
+                  []
+          else if code=180103 then [PhaseExtra.slice Block010.signatures 12 1]
+          else
+            if code<181563 then
+              if code<180283 then
+                if code<180167 then
+                  if code=180107 then [PhaseExtra.slice Block010.signatures 13 1] else []
+                else if code=180167 then [PhaseExtra.slice Block010.signatures 14 1]
+                else
+                  if code=180207 then [PhaseExtra.slice Block010.signatures 15 1] else []
+              else if code=180283 then [PhaseExtra.slice Block010.signatures 16 7]
+              else
+                if code<180303 then
+                  if code=180287 then [PhaseExtra.slice Block010.signatures 23 2] else []
+                else if code=180303 then [PhaseExtra.slice Block010.signatures 25 3]
+                else
+                  []
+            else if code=181563 then [PhaseExtra.slice Block010.signatures 28 4]
+            else
+              if code<181687 then
+                if code<181683 then
+                  if code=181663 then [PhaseExtra.slice Block011.signatures 0 2] else []
+                else if code=181683 then [PhaseExtra.slice Block011.signatures 2 3]
+                else
+                  []
+              else if code=181687 then [PhaseExtra.slice Block011.signatures 5 4]
+              else
+                if code<181767 then
+                  if code=181703 then [PhaseExtra.slice Block011.signatures 9 1] else []
+                else if code=181767 then [PhaseExtra.slice Block011.signatures 10 1]
+                else
+                  []
+        else if code=181787 then [PhaseExtra.slice Block011.signatures 11 1]
+        else
+          if code<182763 then
+            if code<182203 then
+              if code<182167 then
+                if code<182087 then
+                  if code=182067 then [PhaseExtra.slice Block011.signatures 12 1] else []
+                else if code=182087 then [PhaseExtra.slice Block011.signatures 13 4]
+                else
+                  if code=182163 then [PhaseExtra.slice Block011.signatures 17 2] else []
+              else if code=182167 then [PhaseExtra.slice Block011.signatures 19 2]
+              else
+                if code<182187 then
+                  if code=182183 then [PhaseExtra.slice Block011.signatures 21 3] else []
+                else if code=182187 then [PhaseExtra.slice Block011.signatures 24 1]
+                else
+                  []
+            else if code=182203 then [PhaseExtra.slice Block011.signatures 25 1]
+            else
+              if code<182287 then
+                if code<182267 then
+                  if code=182207 then [PhaseExtra.slice Block011.signatures 26 2] else []
+                else if code=182267 then [PhaseExtra.slice Block011.signatures 28 1]
+                else
+                  []
+              else if code=182287 then [PhaseExtra.slice Block011.signatures 29 1]
+              else
+                if code<182687 then
+                  if code=182587 then [PhaseExtra.slice Block011.signatures 30 1] else []
+                else if code=182687 then [PhaseExtra.slice Block011.signatures 31 1,PhaseExtra.slice Block012.signatures 0 1]
+                else
+                  []
+          else if code=182763 then [PhaseExtra.slice Block012.signatures 1 2]
+          else
+            if code<185287 then
+              if code<184687 then
+                if code<182787 then
+                  if code=182783 then [PhaseExtra.slice Block012.signatures 3 1] else []
+                else if code=182787 then [PhaseExtra.slice Block012.signatures 4 3]
+                else
+                  if code=182803 then [PhaseExtra.slice Block012.signatures 7 1] else []
+              else if code=184687 then [PhaseExtra.slice Block012.signatures 8 2]
+              else
+                if code<185187 then
+                  if code=184787 then [PhaseExtra.slice Block012.signatures 10 1] else []
+                else if code=185187 then [PhaseExtra.slice Block012.signatures 11 1]
+                else
+                  []
+            else if code=185287 then [PhaseExtra.slice Block012.signatures 12 2]
+            else
+              if code<189067 then
+                if code<189059 then
+                  if code=189043 then [PhaseExtra.slice Block012.signatures 14 1] else []
+                else if code=189059 then [PhaseExtra.slice Block012.signatures 15 1]
+                else
+                  []
+              else if code=189067 then [PhaseExtra.slice Block012.signatures 16 5]
+              else
+                if code<189087 then
+                  if code=189079 then [PhaseExtra.slice Block012.signatures 21 1] else []
+                else if code=189087 then [PhaseExtra.slice Block012.signatures 22 8]
+                else
+                  []
+  else if code=189143 then [PhaseExtra.slice Block012.signatures 30 1]
+  else
+    if code<207063 then
+      if code<192783 then
+        if code<192083 then
+          if code<191643 then
+            if code<191543 then
+              if code<189563 then
+                if code<189183 then
+                  if code=189167 then [PhaseExtra.slice Block012.signatures 31 1,PhaseExtra.slice Block013.signatures 0 2] else []
+                else if code=189183 then [PhaseExtra.slice Block013.signatures 2 4]
+                else
+                  if code=189463 then [PhaseExtra.slice Block013.signatures 6 1] else []
+              else if code=189563 then [PhaseExtra.slice Block013.signatures 7 4]
+              else
+                if code<191463 then
+                  if code=189663 then [PhaseExtra.slice Block013.signatures 11 1] else []
+                else if code=191463 then [PhaseExtra.slice Block013.signatures 12 1]
+                else
+                  []
+            else if code=191543 then [PhaseExtra.slice Block013.signatures 13 2]
+            else
+              if code<191579 then
+                if code<191563 then
+                  if code=191559 then [PhaseExtra.slice Block013.signatures 15 1] else []
+                else if code=191563 then [PhaseExtra.slice Block013.signatures 16 1]
+                else
+                  if code=191567 then [PhaseExtra.slice Block013.signatures 17 5] else []
+              else if code=191579 then [PhaseExtra.slice Block013.signatures 22 2]
+              else
+                if code<191587 then
+                  if code=191583 then [PhaseExtra.slice Block013.signatures 24 6] else []
+                else if code=191587 then [PhaseExtra.slice Block013.signatures 30 2,PhaseExtra.slice Block014.signatures 0 6]
+                else
+                  []
+          else if code=191643 then [PhaseExtra.slice Block014.signatures 6 1]
+          else
+            if code<191787 then
+              if code<191687 then
+                if code<191667 then
+                  if code=191663 then [PhaseExtra.slice Block014.signatures 7 8] else []
+                else if code=191667 then [PhaseExtra.slice Block014.signatures 15 1]
+                else
+                  if code=191683 then [PhaseExtra.slice Block014.signatures 16 9] else []
+              else if code=191687 then [PhaseExtra.slice Block014.signatures 25 1]
+              else
+                if code<191767 then
+                  if code=191703 then [PhaseExtra.slice Block014.signatures 26 1] else []
+                else if code=191767 then [PhaseExtra.slice Block014.signatures 27 1]
+                else
+                  []
+            else if code=191787 then [PhaseExtra.slice Block014.signatures 28 1]
+            else
+              if code<192063 then
+                if code<192059 then
+                  if code=192043 then [PhaseExtra.slice Block014.signatures 29 2] else []
+                else if code=192059 then [PhaseExtra.slice Block014.signatures 31 1,PhaseExtra.slice Block015.signatures 0 2]
+                else
+                  []
+              else if code=192063 then [PhaseExtra.slice Block015.signatures 2 2]
+              else
+                if code<192079 then
+                  if code=192067 then [PhaseExtra.slice Block015.signatures 4 3] else []
+                else if code=192079 then [PhaseExtra.slice Block015.signatures 7 2]
+                else
+                  []
+        else if code=192083 then [PhaseExtra.slice Block015.signatures 9 9]
+        else
+          if code<192283 then
+            if code<192179 then
+              if code<192159 then
+                if code<192103 then
+                  if code=192087 then [PhaseExtra.slice Block015.signatures 18 2] else []
+                else if code=192103 then [PhaseExtra.slice Block015.signatures 20 1]
+                else
+                  if code=192143 then [PhaseExtra.slice Block015.signatures 21 3] else []
+              else if code=192159 then [PhaseExtra.slice Block015.signatures 24 3]
+              else
+                if code<192167 then
+                  if code=192163 then [PhaseExtra.slice Block015.signatures 27 4] else []
+                else if code=192167 then [PhaseExtra.slice Block015.signatures 31 1,PhaseExtra.slice Block016.signatures 0 5]
+                else
+                  []
+            else if code=192179 then [PhaseExtra.slice Block016.signatures 5 2]
+            else
+              if code<192203 then
+                if code<192187 then
+                  if code=192183 then [PhaseExtra.slice Block016.signatures 7 3] else []
+                else if code=192187 then [PhaseExtra.slice Block016.signatures 10 7]
+                else
+                  []
+              else if code=192203 then [PhaseExtra.slice Block016.signatures 17 6]
+              else
+                if code<192267 then
+                  if code=192263 then [PhaseExtra.slice Block016.signatures 23 6] else []
+                else if code=192267 then [PhaseExtra.slice Block016.signatures 29 3,PhaseExtra.slice Block017.signatures 0 4]
+                else
+                  []
+          else if code=192283 then [PhaseExtra.slice Block017.signatures 4 7]
+          else
+            if code<192663 then
+              if code<192583 then
+                if code<192303 then
+                  if code=192287 then [PhaseExtra.slice Block017.signatures 11 3] else []
+                else if code=192303 then [PhaseExtra.slice Block017.signatures 14 6]
+                else
+                  if code=192563 then [PhaseExtra.slice Block017.signatures 20 1] else []
+              else if code=192583 then [PhaseExtra.slice Block017.signatures 21 7]
+              else
+                if code<192603 then
+                  if code=192587 then [PhaseExtra.slice Block017.signatures 28 4,PhaseExtra.slice Block018.signatures 0 2] else []
+                else if code=192603 then [PhaseExtra.slice Block018.signatures 2 1]
+                else
+                  []
+            else if code=192663 then [PhaseExtra.slice Block018.signatures 3 5]
+            else
+              if code<192687 then
+                if code<192683 then
+                  if code=192667 then [PhaseExtra.slice Block018.signatures 8 5] else []
+                else if code=192683 then [PhaseExtra.slice Block018.signatures 13 9]
+                else
+                  []
+              else if code=192687 then [PhaseExtra.slice Block018.signatures 22 2]
+              else
+                if code<192767 then
+                  if code=192763 then [PhaseExtra.slice Block018.signatures 24 1] else []
+                else if code=192767 then [PhaseExtra.slice Block018.signatures 25 1]
+                else
+                  []
+      else if code=192783 then [PhaseExtra.slice Block018.signatures 26 6]
+      else
+        if code<195083 then
+          if code<194659 then
+            if code<194163 then
+              if code<194079 then
+                if code<193187 then
+                  if code=192803 then [PhaseExtra.slice Block019.signatures 0 4] else []
+                else if code=193187 then [PhaseExtra.slice Block019.signatures 4 2]
+                else
+                  if code=194067 then [PhaseExtra.slice Block019.signatures 6 5] else []
+              else if code=194079 then [PhaseExtra.slice Block019.signatures 11 1]
+              else
+                if code<194143 then
+                  if code=194083 then [PhaseExtra.slice Block019.signatures 12 2] else []
+                else if code=194143 then [PhaseExtra.slice Block019.signatures 14 1]
+                else
+                  []
+            else if code=194163 then [PhaseExtra.slice Block019.signatures 15 6]
+            else
+              if code<194583 then
+                if code<194567 then
+                  if code=194563 then [PhaseExtra.slice Block019.signatures 21 3] else []
+                else if code=194567 then [PhaseExtra.slice Block019.signatures 24 8]
+                else
+                  if code=194579 then [PhaseExtra.slice Block020.signatures 0 1] else []
+              else if code=194583 then [PhaseExtra.slice Block020.signatures 1 4]
+              else
+                if code<194603 then
+                  if code=194587 then [PhaseExtra.slice Block020.signatures 5 2] else []
+                else if code=194603 then [PhaseExtra.slice Block020.signatures 7 1]
+                else
+                  []
+          else if code=194659 then [PhaseExtra.slice Block020.signatures 8 1]
+          else
+            if code<194767 then
+              if code<194687 then
+                if code<194667 then
+                  if code=194663 then [PhaseExtra.slice Block020.signatures 9 3] else []
+                else if code=194667 then [PhaseExtra.slice Block020.signatures 12 6]
+                else
+                  if code=194683 then [PhaseExtra.slice Block020.signatures 18 3] else []
+              else if code=194687 then [PhaseExtra.slice Block020.signatures 21 5]
+              else
+                if code<194763 then
+                  if code=194703 then [PhaseExtra.slice Block020.signatures 26 6,PhaseExtra.slice Block021.signatures 0 4] else []
+                else if code=194763 then [PhaseExtra.slice Block021.signatures 4 7]
+                else
+                  []
+            else if code=194767 then [PhaseExtra.slice Block021.signatures 11 11]
+            else
+              if code<195063 then
+                if code<194803 then
+                  if code=194783 then [PhaseExtra.slice Block021.signatures 22 9] else []
+                else if code=194803 then [PhaseExtra.slice Block021.signatures 31 1]
+                else
+                  []
+              else if code=195063 then [PhaseExtra.slice Block022.signatures 0 1]
+              else
+                if code<195079 then
+                  if code=195067 then [PhaseExtra.slice Block022.signatures 1 1] else []
+                else if code=195079 then [PhaseExtra.slice Block022.signatures 2 1]
+                else
+                  []
+        else if code=195083 then [PhaseExtra.slice Block022.signatures 3 6]
+        else
+          if code<197283 then
+            if code<195283 then
+              if code<195183 then
+                if code<195163 then
+                  if code=195159 then [PhaseExtra.slice Block022.signatures 9 1] else []
+                else if code=195163 then [PhaseExtra.slice Block022.signatures 10 6]
+                else
+                  if code=195167 then [PhaseExtra.slice Block022.signatures 16 1] else []
+              else if code=195183 then [PhaseExtra.slice Block022.signatures 17 4]
+              else
+                if code<195263 then
+                  if code=195203 then [PhaseExtra.slice Block022.signatures 21 1] else []
+                else if code=195263 then [PhaseExtra.slice Block022.signatures 22 1]
+                else
+                  []
+            else if code=195283 then [PhaseExtra.slice Block022.signatures 23 2]
+            else
+              if code<197203 then
+                if code<195783 then
+                  if code=195703 then [PhaseExtra.slice Block022.signatures 25 2] else []
+                else if code=195783 then [PhaseExtra.slice Block022.signatures 27 3]
+                else
+                  []
+              else if code=197203 then [PhaseExtra.slice Block022.signatures 30 2,PhaseExtra.slice Block023.signatures 0 1]
+              else
+                if code<197267 then
+                  if code=197263 then [PhaseExtra.slice Block023.signatures 1 2] else []
+                else if code=197267 then [PhaseExtra.slice Block023.signatures 3 1]
+                else
+                  []
+          else if code=197283 then [PhaseExtra.slice Block023.signatures 4 2]
+          else
+            if code<204767 then
+              if code<197783 then
+                if code<197683 then
+                  if code=197303 then [PhaseExtra.slice Block023.signatures 6 3] else []
+                else if code=197683 then [PhaseExtra.slice Block023.signatures 9 4]
+                else
+                  if code=197703 then [PhaseExtra.slice Block023.signatures 13 1] else []
+              else if code=197783 then [PhaseExtra.slice Block023.signatures 14 5]
+              else
+                if code<198283 then
+                  if code=198203 then [PhaseExtra.slice Block023.signatures 19 2] else []
+                else if code=198283 then [PhaseExtra.slice Block023.signatures 21 3]
+                else
+                  []
+            else if code=204767 then [PhaseExtra.slice Block023.signatures 24 4]
+            else
+              if code<205167 then
+                if code<205163 then
+                  if code=205067 then [PhaseExtra.slice Block023.signatures 28 1] else []
+                else if code=205163 then [PhaseExtra.slice Block023.signatures 29 3,PhaseExtra.slice Block024.signatures 0 4]
+                else
+                  []
+              else if code=205167 then [PhaseExtra.slice Block024.signatures 4 1]
+              else
+                if code<205283 then
+                  if code=205183 then [PhaseExtra.slice Block024.signatures 5 5] else []
+                else if code=205283 then [PhaseExtra.slice Block024.signatures 10 3]
+                else
+                  []
+    else if code=207063 then [PhaseExtra.slice Block024.signatures 13 3]
+    else
+      if code<491683 then
+        if code<254683 then
+          if code<254059 then
+            if code<210183 then
+              if code<207663 then
+                if code<207183 then
+                  if code=207163 then [PhaseExtra.slice Block024.signatures 16 7] else []
+                else if code=207183 then [PhaseExtra.slice Block024.signatures 23 7]
+                else
+                  if code=207203 then [PhaseExtra.slice Block024.signatures 30 1] else []
+              else if code=207663 then [PhaseExtra.slice Block024.signatures 31 1,PhaseExtra.slice Block025.signatures 0 7]
+              else
+                if code<207783 then
+                  if code=207683 then [PhaseExtra.slice Block025.signatures 7 11] else []
+                else if code=207783 then [PhaseExtra.slice Block025.signatures 18 5]
+                else
+                  []
+            else if code=210183 then [PhaseExtra.slice Block025.signatures 23 4]
+            else
+              if code<244163 then
+                if code<210283 then
+                  if code=210203 then [PhaseExtra.slice Block025.signatures 27 1] else []
+                else if code=210283 then [PhaseExtra.slice Block025.signatures 28 4,PhaseExtra.slice Block026.signatures 0 1]
+                else
+                  if code=210783 then [PhaseExtra.slice Block026.signatures 1 3] else []
+              else if code=244163 then [PhaseExtra.slice Block026.signatures 4 2]
+              else
+                if code<254043 then
+                  if code=253963 then [PhaseExtra.slice Block026.signatures 6 1] else []
+                else if code=254043 then [PhaseExtra.slice Block026.signatures 7 1]
+                else
+                  []
+          else if code=254059 then [PhaseExtra.slice Block026.signatures 8 1]
+          else
+            if code<254559 then
+              if code<254163 then
+                if code<254079 then
+                  if code=254063 then [PhaseExtra.slice Block026.signatures 9 7] else []
+                else if code=254079 then [PhaseExtra.slice Block026.signatures 16 1]
+                else
+                  if code=254143 then [PhaseExtra.slice Block026.signatures 17 1] else []
+              else if code=254163 then [PhaseExtra.slice Block026.signatures 18 3]
+              else
+                if code<254543 then
+                  if code=254183 then [PhaseExtra.slice Block026.signatures 21 3] else []
+                else if code=254543 then [PhaseExtra.slice Block026.signatures 24 1]
+                else
+                  []
+            else if code=254559 then [PhaseExtra.slice Block026.signatures 25 1]
+            else
+              if code<254583 then
+                if code<254579 then
+                  if code=254563 then [PhaseExtra.slice Block026.signatures 26 6,PhaseExtra.slice Block027.signatures 0 5] else []
+                else if code=254579 then [PhaseExtra.slice Block027.signatures 5 1]
+                else
+                  []
+              else if code=254583 then [PhaseExtra.slice Block027.signatures 6 5]
+              else
+                if code<254663 then
+                  if code=254659 then [PhaseExtra.slice Block027.signatures 11 3] else []
+                else if code=254663 then [PhaseExtra.slice Block027.signatures 14 18,PhaseExtra.slice Block028.signatures 0 2]
+                else
+                  []
+        else if code=254683 then [PhaseExtra.slice Block028.signatures 2 5]
+        else
+          if code<269559 then
+            if code<257159 then
+              if code<257043 then
+                if code<255163 then
+                  if code=254783 then [PhaseExtra.slice Block028.signatures 7 6] else []
+                else if code=255163 then [PhaseExtra.slice Block028.signatures 13 8]
+                else
+                  if code=255183 then [PhaseExtra.slice Block028.signatures 21 7] else []
+              else if code=257043 then [PhaseExtra.slice Block028.signatures 28 1]
+              else
+                if code<257083 then
+                  if code=257063 then [PhaseExtra.slice Block028.signatures 29 3,PhaseExtra.slice Block029.signatures 0 8] else []
+                else if code=257083 then [PhaseExtra.slice Block029.signatures 8 10]
+                else
+                  []
+            else if code=257159 then [PhaseExtra.slice Block029.signatures 18 3]
+            else
+              if code<257659 then
+                if code<257183 then
+                  if code=257163 then [PhaseExtra.slice Block029.signatures 21 3] else []
+                else if code=257183 then [PhaseExtra.slice Block029.signatures 24 3]
+                else
+                  []
+              else if code=257659 then [PhaseExtra.slice Block029.signatures 27 1]
+              else
+                if code<269543 then
+                  if code=257663 then [PhaseExtra.slice Block029.signatures 28 4,PhaseExtra.slice Block030.signatures 0 12] else []
+                else if code=269543 then [PhaseExtra.slice Block030.signatures 12 1]
+                else
+                  []
+          else if code=269559 then [PhaseExtra.slice Block030.signatures 13 1]
+          else
+            if code<491563 then
+              if code<270159 then
+                if code<269659 then
+                  if code=269563 then [PhaseExtra.slice Block030.signatures 14 7] else []
+                else if code=269659 then [PhaseExtra.slice Block030.signatures 21 4]
+                else
+                  if code=269663 then [PhaseExtra.slice Block030.signatures 25 7,PhaseExtra.slice Block031.signatures 0 9] else []
+              else if code=270159 then [PhaseExtra.slice Block031.signatures 9 2]
+              else
+                if code<491463 then
+                  if code=272659 then [PhaseExtra.slice Block031.signatures 11 1] else []
+                else if code=491463 then [PhaseExtra.slice Block031.signatures 12 1]
+                else
+                  []
+            else if code=491563 then [PhaseExtra.slice Block031.signatures 13 1]
+            else
+              if code<491587 then
+                if code<491583 then
+                  if code=491567 then [PhaseExtra.slice Block031.signatures 14 3] else []
+                else if code=491583 then [PhaseExtra.slice Block031.signatures 17 1]
+                else
+                  []
+              else if code=491587 then [PhaseExtra.slice Block031.signatures 18 1]
+              else
+                if code<491667 then
+                  if code=491663 then [PhaseExtra.slice Block031.signatures 19 1] else []
+                else if code=491667 then [PhaseExtra.slice Block031.signatures 20 1]
+                else
+                  []
+      else if code=491683 then [PhaseExtra.slice Block031.signatures 21 1]
+      else
+        if code<504787 then
+          if code<504067 then
+            if code<492187 then
+              if code<492087 then
+                if code<492063 then
+                  if code=491707 then [PhaseExtra.slice Block031.signatures 22 1] else []
+                else if code=492063 then [PhaseExtra.slice Block031.signatures 23 2]
+                else
+                  if code=492067 then [PhaseExtra.slice Block031.signatures 25 2] else []
+              else if code=492087 then [PhaseExtra.slice Block031.signatures 27 2]
+              else
+                if code<492183 then
+                  if code=492163 then [PhaseExtra.slice Block031.signatures 29 3,PhaseExtra.slice Block032.signatures 0 2] else []
+                else if code=492183 then [PhaseExtra.slice Block032.signatures 2 2]
+                else
+                  []
+            else if code=492187 then [PhaseExtra.slice Block032.signatures 4 2]
+            else
+              if code<494683 then
+                if code<492783 then
+                  if code=492283 then [PhaseExtra.slice Block032.signatures 6 1] else []
+                else if code=492783 then [PhaseExtra.slice Block032.signatures 7 1]
+                else
+                  []
+              else if code=494683 then [PhaseExtra.slice Block032.signatures 8 1]
+              else
+                if code<504063 then
+                  if code=504043 then [PhaseExtra.slice Block032.signatures 9 1] else []
+                else if code=504063 then [PhaseExtra.slice Block032.signatures 10 2]
+                else
+                  []
+          else if code=504067 then [PhaseExtra.slice Block032.signatures 12 2]
+          else
+            if code<504663 then
+              if code<504567 then
+                if code<504559 then
+                  if code=504543 then [PhaseExtra.slice Block032.signatures 14 1] else []
+                else if code=504559 then [PhaseExtra.slice Block032.signatures 15 1]
+                else
+                  if code=504563 then [PhaseExtra.slice Block032.signatures 16 5] else []
+              else if code=504567 then [PhaseExtra.slice Block032.signatures 21 8]
+              else
+                if code<504587 then
+                  if code=504583 then [PhaseExtra.slice Block032.signatures 29 3,PhaseExtra.slice Block033.signatures 0 5] else []
+                else if code=504587 then [PhaseExtra.slice Block033.signatures 5 7]
+                else
+                  []
+            else if code=504663 then [PhaseExtra.slice Block033.signatures 12 3]
+            else
+              if code<504687 then
+                if code<504683 then
+                  if code=504667 then [PhaseExtra.slice Block033.signatures 15 3] else []
+                else if code=504683 then [PhaseExtra.slice Block033.signatures 18 4]
+                else
+                  []
+              else if code=504687 then [PhaseExtra.slice Block033.signatures 22 10,PhaseExtra.slice Block034.signatures 0 4]
+              else
+                if code<504783 then
+                  if code=504707 then [PhaseExtra.slice Block034.signatures 4 6] else []
+                else if code=504783 then [PhaseExtra.slice Block034.signatures 10 2]
+                else
+                  []
+        else if code=504787 then [PhaseExtra.slice Block034.signatures 12 4]
+        else
+          if code<507187 then
+            if code<505287 then
+              if code<505187 then
+                if code<505167 then
+                  if code=504807 then [PhaseExtra.slice Block034.signatures 16 7] else []
+                else if code=505167 then [PhaseExtra.slice Block034.signatures 23 1]
+                else
+                  if code=505183 then [PhaseExtra.slice Block034.signatures 24 8] else []
+              else if code=505187 then [PhaseExtra.slice Block035.signatures 0 7]
+              else
+                if code<505283 then
+                  if code=505207 then [PhaseExtra.slice Block035.signatures 7 7] else []
+                else if code=505283 then [PhaseExtra.slice Block035.signatures 14 2]
+                else
+                  []
+            else if code=505287 then [PhaseExtra.slice Block035.signatures 16 6]
+            else
+              if code<507163 then
+                if code<507083 then
+                  if code=507063 then [PhaseExtra.slice Block035.signatures 22 2] else []
+                else if code=507083 then [PhaseExtra.slice Block035.signatures 24 6]
+                else
+                  []
+              else if code=507163 then [PhaseExtra.slice Block035.signatures 30 1]
+              else
+                if code<507183 then
+                  if code=507167 then [PhaseExtra.slice Block035.signatures 31 1] else []
+                else if code=507183 then [PhaseExtra.slice Block036.signatures 0 8]
+                else
+                  []
+          else if code=507187 then [PhaseExtra.slice Block036.signatures 8 6]
+          else
+            if code<569663 then
+              if code<507687 then
+                if code<507287 then
+                  if code=507283 then [PhaseExtra.slice Block036.signatures 14 6] else []
+                else if code=507287 then [PhaseExtra.slice Block036.signatures 20 7]
+                else
+                  if code=507683 then [PhaseExtra.slice Block036.signatures 27 5] else []
+              else if code=507687 then [PhaseExtra.slice Block037.signatures 0 7]
+              else
+                if code<520183 then
+                  if code=507783 then [PhaseExtra.slice Block037.signatures 7 3] else []
+                else if code=520183 then [PhaseExtra.slice Block037.signatures 10 8]
+                else
+                  []
+            else if code=569663 then [PhaseExtra.slice Block037.signatures 18 10]
+            else
+              if code<570183 then
+                if code<569687 then
+                  if code=569683 then [PhaseExtra.slice Block037.signatures 28 4,PhaseExtra.slice Block038.signatures 0 8] else []
+                else if code=569687 then [PhaseExtra.slice Block038.signatures 8 18]
+                else
+                  []
+              else if code=570183 then [PhaseExtra.slice Block038.signatures 26 6,PhaseExtra.slice Block039.signatures 0 1]
+              else
+                if code<582787 then
+                  if code=570187 then [PhaseExtra.slice Block039.signatures 1 16] else []
+                else if code=582787 then [PhaseExtra.slice Block039.signatures 17 15,PhaseExtra.slice Block040.signatures 0 2]
+                else
+                  []
+
+def lookup (w : NineExterior.Word) (fs : Finset (Finset Nat)) (tip : Option (Fin 15)) : Bool :=
+  (directory (wordKey w)).any (fun b=>b.val.any (fun s=>s.holds w fs tip)) ||
+    PhaseArea.phaseAreaLookup w fs
+
+theorem original {ρ : ℝ} {C : Classification.Prepared25 ρ} {w : NineExterior.Word}
+    (T : NineExterior.SparseOriginal C w) (B : NineExterior.FanBook.Book C T)
+    (K : NineExterior.CoreLabels T) (fs : Finset (Finset Nat)) (sub : fs⊆K.faces)
+    (hit : lookup w fs B.mark=true) : False := by
+  obtain extra|main := Bool.or_eq_true_iff.mp hit
+  · obtain ⟨b,_,hit⟩ := List.any_eq_true.mp extra
+    obtain ⟨s,hs,yes⟩ := List.any_eq_true.mp hit
+    obtain ⟨p,good,eqn⟩ := b.property s hs
+    rw [←eqn] at yes
+    exact originalRow T K B sub p good yes
+  · exact PhaseArea.phaseAreaSubset T K fs sub main
+
+end DiskCovering.N25.B15.PhaseExtra

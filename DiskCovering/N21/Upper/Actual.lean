@@ -1,0 +1,141 @@
+module
+
+public import DiskCovering.N21.Upper.Mesh
+meta import DiskCovering.N21.Upper.Mesh
+
+@[expose] public section
+
+/-! The actual 61-step rewrite and all 55 resulting faces.
+The single origin vertex is retained in the three subdivisions of the
+actual (11,17,18) triangle.  Every parent containment is checked. -/
+
+namespace DiskCovering.N21.Upper.Mesh
+
+def actual : Certificate where
+  steps := [
+  .insert 0 1 2 14,
+  .insert 0 2 3 15,
+  .insert 0 3 4 16,
+  .insert 0 4 5 17,
+  .insert 0 5 6 18,
+  .insert 0 6 7 19,
+  .insert 0 7 8 20,
+  .insert 0 10 11 21,
+  .insert 0 11 12 22,
+  .insert 0 12 13 23,
+  .insert 0 13 1 24,
+  .insert 0 6 19 25,
+  .insert 0 21 11 26,
+  .insert 0 12 23 27,
+  .edge 0 1 14 28,
+  .edge 1 0 24 28,
+  .insert 0 15 3 29,
+  .insert 0 4 17 30,
+  .edge 28 0 24 31,
+  .edge 0 28 14 31,
+  .insert 0 8 9 32,
+  .insert 0 9 10 33,
+  .insert 8 9 32 34,
+  .flip 0 14 2 15,
+  .flip 1 14 28 24,
+  .flip 0 14 15 29,
+  .flip 0 29 3 16,
+  .flip 3 16 29 15,
+  .flip 0 16 4 30,
+  .flip 4 17 30 16,
+  .flip 0 17 5 18,
+  .flip 0 18 6 25,
+  .flip 6 19 25 18,
+  .flip 0 30 17 18,
+  .flip 0 19 7 20,
+  .flip 0 25 19 20,
+  .flip 0 20 8 32,
+  .flip 8 34 32 20,
+  .flip 0 26 11 22,
+  .flip 11 22 26 21,
+  .flip 0 33 10 21,
+  .flip 0 22 12 27,
+  .flip 12 23 27 22,
+  .flip 0 23 13 24,
+  .flip 0 27 23 24,
+  .flip 0 30 18 25,
+  .flip 0 31 14 29,
+  .flip 0 29 16 30,
+  .flip 0 31 29 30,
+  .flip 0 31 30 25,
+  .flip 0 25 20 32,
+  .flip 0 26 22 27,
+  .flip 0 27 24 31,
+  .flip 0 26 27 31,
+  .flip 0 32 9 33,
+  .flip 0 33 21 26,
+  .flip 0 32 33 26,
+  .flip 24 28 31 27,
+  .flip 14 29 31 28,
+  .flip 0 32 26 31,
+  .flip 9 33 32 34]
+  records := [
+  ⟨⟨0, 25, 32⟩, .common 11⟩,
+  ⟨⟨0, 31, 25⟩, .common 11⟩,
+  ⟨⟨0, 32, 31⟩, .common 11⟩,
+  ⟨⟨1, 2, 14⟩, .disk 0⟩,
+  ⟨⟨1, 14, 24⟩, .switching 0⟩,
+  ⟨⟨1, 24, 13⟩, .disk 12⟩,
+  ⟨⟨2, 3, 15⟩, .disk 1⟩,
+  ⟨⟨2, 15, 14⟩, .switching 1⟩,
+  ⟨⟨3, 4, 16⟩, .disk 2⟩,
+  ⟨⟨3, 16, 15⟩, .switching 2⟩,
+  ⟨⟨4, 5, 17⟩, .disk 3⟩,
+  ⟨⟨4, 17, 16⟩, .switching 3⟩,
+  ⟨⟨5, 6, 18⟩, .disk 4⟩,
+  ⟨⟨5, 18, 17⟩, .switching 4⟩,
+  ⟨⟨6, 7, 19⟩, .disk 5⟩,
+  ⟨⟨6, 19, 18⟩, .switching 5⟩,
+  ⟨⟨7, 8, 20⟩, .disk 6⟩,
+  ⟨⟨7, 20, 19⟩, .switching 6⟩,
+  ⟨⟨8, 9, 34⟩, .disk 7⟩,
+  ⟨⟨8, 34, 20⟩, .switching 7⟩,
+  ⟨⟨9, 10, 33⟩, .disk 8⟩,
+  ⟨⟨9, 33, 34⟩, .switching 8⟩,
+  ⟨⟨10, 11, 21⟩, .disk 9⟩,
+  ⟨⟨10, 21, 33⟩, .switching 9⟩,
+  ⟨⟨11, 12, 22⟩, .disk 10⟩,
+  ⟨⟨11, 22, 21⟩, .switching 10⟩,
+  ⟨⟨12, 13, 23⟩, .disk 11⟩,
+  ⟨⟨12, 23, 22⟩, .switching 11⟩,
+  ⟨⟨13, 24, 23⟩, .switching 12⟩,
+  ⟨⟨14, 15, 29⟩, .common 5⟩,
+  ⟨⟨14, 28, 24⟩, .common 2⟩,
+  ⟨⟨14, 29, 28⟩, .common 1⟩,
+  ⟨⟨15, 16, 29⟩, .common 6⟩,
+  ⟨⟨16, 17, 30⟩, .common 9⟩,
+  ⟨⟨16, 30, 29⟩, .common 4⟩,
+  ⟨⟨17, 18, 30⟩, .common 10⟩,
+  ⟨⟨18, 19, 25⟩, .common 13⟩,
+  ⟨⟨18, 25, 30⟩, .common 8⟩,
+  ⟨⟨19, 20, 25⟩, .common 14⟩,
+  ⟨⟨20, 32, 25⟩, .common 12⟩,
+  ⟨⟨20, 34, 32⟩, .common 17⟩,
+  ⟨⟨21, 22, 26⟩, .common 22⟩,
+  ⟨⟨21, 26, 33⟩, .common 21⟩,
+  ⟨⟨22, 23, 27⟩, .common 25⟩,
+  ⟨⟨22, 27, 26⟩, .common 20⟩,
+  ⟨⟨23, 24, 27⟩, .common 26⟩,
+  ⟨⟨24, 28, 27⟩, .common 24⟩,
+  ⟨⟨25, 31, 30⟩, .common 7⟩,
+  ⟨⟨26, 27, 31⟩, .common 19⟩,
+  ⟨⟨26, 31, 32⟩, .common 15⟩,
+  ⟨⟨26, 32, 33⟩, .common 16⟩,
+  ⟨⟨27, 28, 31⟩, .common 23⟩,
+  ⟨⟨28, 29, 31⟩, .common 0⟩,
+  ⟨⟨29, 30, 31⟩, .common 3⟩,
+  ⟨⟨32, 34, 33⟩, .common 18⟩]
+
+set_option maxRecDepth 100000 in
+theorem actual_check : check actual = true := by native_decide
+
+theorem actual_labelsBounded : actual.labelsBounded := labelsBounded_of_check actual actual_check
+
+theorem actual_covers : covers 21 centers radius := sound actual actual_check
+
+end DiskCovering.N21.Upper.Mesh

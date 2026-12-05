@@ -1,0 +1,20 @@
+module
+
+public import DiskCovering.N27.Lower.B15.Residual.CompactFarkas.Catalog
+meta import DiskCovering.N27.Lower.B15.Residual.CompactFarkas.Catalog
+
+@[expose] public section
+
+namespace DiskCovering.N27.Classification.B15OneDeepData.TenFarkas
+open Residual
+set_option maxRecDepth 200000
+def indexCode : String := "BwPBAwPvPABCDEFGHIJKLMNOPQRSTUVWXYZabcdefgBhBiBjBkBlBmBnBoBpBqBrBsBtBuBvBwBxByBzB0B1B2B3B4B5B6B7B8B9B-B_BgChCiCjCkClCmCnCoCpCqCrCsCtCuCvCwCxCyCzC0C1C2C3C4C5C6C7C8C9C-C_CgDhDiDjDkDlDmDnDoDpDqDrDsDtDuDvDwDxDyDzD0D1D2D3D4D5D6D7D8D9D-D_DgEhEiEjEkElEmEnEoEpEqErEsEtEuEvEwExEyEzE0E1E2E3E4E5E6E7E8E9E-E_EgFhFiFjFkFlFmFnFoFpFqFrFsFtFuFvFwFxFyFzF0F1F2F3F4F5F6F7F8F9F-F_FgGhGiGjGkGlGmGnGoGpGqGrGsGtGuGvGwGxGyGzG0G1G2G3G4G5G6G7G8G9G-G_GgHhHiHjHkHlHmHnHoHpHqHrHsHtHuHvHwHxHyHzH0H1H2H3H4H5H6H7H8H9H-H_HgIhIiIjIkIlImInIoIpIqIrIsItIuIvIwIxIyIzI0I1I2I3I4I5I6I7I8I9I-I_IgJhJiJjJkJlJmJnJoJpJqJrJsJtJuJvJwJxJyJzJ0J1J2J3J4J5J6J7J8J9J-J_JgKhKiKjKkKlKmKnKoKpKqKrKsKtKuKvKwKxKyKzK0K1K2K3K4K5K6K7K8K9K-K_KgLhLiLjLkLlLmLnLoLpLqLrLsLtLuLvLwLxLyLzL0L1L2L3L4L5L6L7L8L9L-L_LgMhMiMjMkMlMmMnMoMpMqMrMsMtMuMvMwMxMyMzM0M1M2M3M4M5M6M7M8M9M-M_MgNhNiNjNkNlNmNnNoNpNqNrNsNtNuNvNwNxNyNzN0N1N2N3N4N5N6N7N8N9N-N_NgOhOiOjOkOlOmOnOoOpOqOrOsOtOuOvOwOxOyOzO0O1O2O3O4O5O6O7O8O9O-O_OgPhPiPjPkPlPmPnPoPpPqPrPsPtPuP"
+def parsedIndices := PhaseClosure.CompactSourcesCodec.parseCompressed
+  (CompactGeneralOrdinary.vector 495 (PhaseClosure.CompactSourcesCodec.fin 2549)) indexCode
+def indices := parsedIndices.getD (fun _ => 0)
+theorem indices_checked : parsedIndices.isSome=true := by native_decide
+def entries (i : Fin 495) : ActualPathFarkas.Certificate 15 := CompactFarkasB15.entries (indices i)
+theorem checked (i : Fin 495) : (entries i).check=true := CompactFarkasB15.checked (indices i)
+
+
+end DiskCovering.N27.Classification.B15OneDeepData.TenFarkas

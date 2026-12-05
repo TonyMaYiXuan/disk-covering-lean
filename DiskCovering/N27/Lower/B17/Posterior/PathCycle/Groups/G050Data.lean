@@ -1,0 +1,18 @@
+module
+
+public import DiskCovering.N27.Lower.B17.Posterior.PathCycle.Pool
+
+@[expose] public section
+
+namespace DiskCovering.N27.Posterior.PathCycle.G050
+
+def code600 := "ZEysBusB6EsHFkXtCgDjiB4EHkd4EkXVnRrO_QFkCuOmC4b9CF4EkXtNsH3EDuN9BtNDtNuN9BD9BtNuNFkStCgDpLsHD1NsHkSFsHkStCgDpLDssBtsBsHDtNsHkSDkBpSvMFwC6EsHkStHF6EsHliB0LwCE6EsHysBusBFmzBkC4CkBxNM6EsH3E4EkXuH_C9CkC4CkBpSH_C9CkC4CkB9BuHEkCrQ_C9CHuH_C9CkC4CkB9BHmCwCxyBkB9BuHsEFkB7zByXkC4CHyXkC4CkB9BuHsE"
+def rows600 : List (List Step) := (decodeRows Physical.pool code600).getD []
+
+def code601 := "ZFkB-xBmzBkC4CF4EpPkE8B1cF4EtEuvB9gB3EFkB9BtC3SpVO3E4EpPkE8BsE-D9CkC4CkBpS6EsHF-DuvBkE8BsEFxNmzBkC4CkBFkBxNmzBkC4CDhN9CwOF4EpPkEkmB3EJtNuNvNwN6L2L3LjIkXFwC6EsH-U0LFqzBwOsEmCwCDtsBsHssBFqzBrVsEmCwCFwCqzBwOsEmCLsgBhfoeme1QjNkN7qBrR_iBgjBLsgBhfoeme1Q_MgN7N8N9NiRHniB1P_iBgjBsgB_e8fDlN9J8BE4E8J8gB3EGsE5P4EmQkB1QGkCpQkEhMsH8KGsE5P4E7TtC4NGtC5NwCoSkC3K"
+def rows601 : List (List Step) := (decodeRows Physical.pool code601).getD []
+
+def code602 := "ZHwCjSwKkB9BtC5NFjS0QkE_LwCGkEhMsHtmBkB1PGkClRsE9KsH8KIsH8KkC3KtC4NsE9KHsE2XwKkB9BtC4NF2X0QkE8BsEHsE2XwKkB1PkE8BFkE_LwCjS0QImQkB1PkE_LwC7P4EF9L-LtCvOsHGkEhMsH8KkCpQF9L0QkEhMsHGsE9KsHtmBkB1QGsE9KsH8KkClRHsH9L-LtC4NsE9KIkC3KtC4NsE9KsH8KJ9BtC4NsE9KsH9LwKkBHsH9L0QkE8BsE9KJ1PkE8BsE9KsH9LwKkBHsH9L0QkE_LwC6EJ1PkE_LwC6EsH9LwKkBFtE0QkEzX4EGkEzX4EmQkB1PH4EtE0QkE_LwC7P"
+def rows602 : List (List Step) := (decodeRows Physical.pool code602).getD []
+
+end DiskCovering.N27.Posterior.PathCycle.G050

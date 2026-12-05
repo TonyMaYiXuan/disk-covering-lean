@@ -1,0 +1,835 @@
+{
+  "schema": "disk-covering-atlas.configuration.v1",
+  "n": 15,
+  "construction_id": "n15",
+  "coordinate_system": "standard",
+  "orientation_basis": "proved_reflection_axis",
+  "target": {
+    "center": [
+      "0",
+      "0"
+    ],
+    "radius": "1"
+  },
+  "radius": {
+    "interval": {
+      "lower": "0.31814293085926283635",
+      "upper": "0.31814293085926283636"
+    },
+    "decimal": "0.31814293085926283636"
+  },
+  "centers": [
+    {
+      "index": 0,
+      "label": "0",
+      "x": {
+        "interval": {
+          "lower": "0.64910657193570312218",
+          "upper": "0.64910657193570312219"
+        },
+        "decimal": "0.64910657193570312218",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.42443547534445726988",
+          "upper": "-0.42443547534445726987"
+        },
+        "decimal": "-0.42443547534445726987",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 1,
+      "label": "1",
+      "x": {
+        "interval": {
+          "lower": "0.91935046457266169709",
+          "upper": "0.91935046457266169710"
+        },
+        "decimal": "0.91935046457266169709",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.00000000000000000001",
+          "upper": "0.00000000000000000001"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 2,
+      "label": "2",
+      "x": {
+        "interval": {
+          "lower": "0.64910657193570312218",
+          "upper": "0.64910657193570312219"
+        },
+        "decimal": "0.64910657193570312218",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.42443547534445726987",
+          "upper": "0.42443547534445726988"
+        },
+        "decimal": "0.42443547534445726987",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 3,
+      "label": "3",
+      "x": {
+        "interval": {
+          "lower": "0.35548316089291548634",
+          "upper": "0.35548316089291548635"
+        },
+        "decimal": "0.35548316089291548635",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.78590769807823457209",
+          "upper": "0.78590769807823457210"
+        },
+        "decimal": "0.78590769807823457209",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 4,
+      "label": "4",
+      "x": {
+        "interval": {
+          "lower": "-0.18503363653647040465",
+          "upper": "-0.18503363653647040464"
+        },
+        "decimal": "-0.18503363653647040464",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.88581060925435245233",
+          "upper": "0.88581060925435245234"
+        },
+        "decimal": "0.88581060925435245233",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 5,
+      "label": "5",
+      "x": {
+        "interval": {
+          "lower": "-0.50060315135729701452",
+          "upper": "-0.50060315135729701451"
+        },
+        "decimal": "-0.50060315135729701451",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.54645809590834875890",
+          "upper": "0.54645809590834875891"
+        },
+        "decimal": "0.54645809590834875890",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 6,
+      "label": "6",
+      "x": {
+        "interval": {
+          "lower": "-0.81385825667922763749",
+          "upper": "-0.81385825667922763748"
+        },
+        "decimal": "-0.81385825667922763748",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.25800421672760581279",
+          "upper": "0.25800421672760581280"
+        },
+        "decimal": "0.25800421672760581280",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 7,
+      "label": "7",
+      "x": {
+        "interval": {
+          "lower": "-0.81385825667922763749",
+          "upper": "-0.81385825667922763748"
+        },
+        "decimal": "-0.81385825667922763748",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.25800421672760581280",
+          "upper": "-0.25800421672760581279"
+        },
+        "decimal": "-0.25800421672760581280",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 8,
+      "label": "8",
+      "x": {
+        "interval": {
+          "lower": "-0.50060315135729701452",
+          "upper": "-0.50060315135729701451"
+        },
+        "decimal": "-0.50060315135729701451",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.54645809590834875891",
+          "upper": "-0.54645809590834875890"
+        },
+        "decimal": "-0.54645809590834875890",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 9,
+      "label": "9",
+      "x": {
+        "interval": {
+          "lower": "-0.18503363653647040465",
+          "upper": "-0.18503363653647040464"
+        },
+        "decimal": "-0.18503363653647040464",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.88581060925435245234",
+          "upper": "-0.88581060925435245233"
+        },
+        "decimal": "-0.88581060925435245233",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 10,
+      "label": "10",
+      "x": {
+        "interval": {
+          "lower": "0.35548316089291548634",
+          "upper": "0.35548316089291548635"
+        },
+        "decimal": "0.35548316089291548635",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.78590769807823457210",
+          "upper": "-0.78590769807823457209"
+        },
+        "decimal": "-0.78590769807823457209",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 11,
+      "label": "11",
+      "x": {
+        "interval": {
+          "lower": "0.32058262082374859723",
+          "upper": "0.32058262082374859724"
+        },
+        "decimal": "0.32058262082374859723",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.00000000000000000001",
+          "upper": "0.00000000000000000001"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 12,
+      "label": "12",
+      "x": {
+        "interval": {
+          "lower": "0.03464454839977605433",
+          "upper": "0.03464454839977605434"
+        },
+        "decimal": "0.03464454839977605433",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.36085913116768250290",
+          "upper": "0.36085913116768250291"
+        },
+        "decimal": "0.36085913116768250291",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 13,
+      "label": "13",
+      "x": {
+        "interval": {
+          "lower": "-0.30957358249919243862",
+          "upper": "-0.30957358249919243861"
+        },
+        "decimal": "-0.30957358249919243861",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.00000000000000000001",
+          "upper": "0.00000000000000000001"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "index": 14,
+      "label": "14",
+      "x": {
+        "interval": {
+          "lower": "0.03464454839977605433",
+          "upper": "0.03464454839977605434"
+        },
+        "decimal": "0.03464454839977605433",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.36085913116768250291",
+          "upper": "-0.36085913116768250290"
+        },
+        "decimal": "-0.36085913116768250291",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "boundary_anchors": [
+    {
+      "center_indices": [
+        0,
+        1
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.94849049381015967211",
+          "upper": "0.94849049381015967212"
+        },
+        "decimal": "0.94849049381015967211",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.31680559204622549832",
+          "upper": "-0.31680559204622549831"
+        },
+        "decimal": "-0.31680559204622549832",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        1,
+        2
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.94849049381015967211",
+          "upper": "0.94849049381015967212"
+        },
+        "decimal": "0.94849049381015967211",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.31680559204622549831",
+          "upper": "0.31680559204622549832"
+        },
+        "decimal": "0.31680559204622549832",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        2,
+        3
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.67056126255438600427",
+          "upper": "0.67056126255438600428"
+        },
+        "decimal": "0.67056126255438600427",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.74185415895677756749",
+          "upper": "0.74185415895677756750"
+        },
+        "decimal": "0.74185415895677756750",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        3,
+        4
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.11435028533798614528",
+          "upper": "0.11435028533798614529"
+        },
+        "decimal": "0.11435028533798614529",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.99344049255258422388",
+          "upper": "0.99344049255258422389"
+        },
+        "decimal": "0.99344049255258422389",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        4,
+        5
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.50246842682229836524",
+          "upper": "-0.50246842682229836523"
+        },
+        "decimal": "-0.50246842682229836523",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.86459555865544705720",
+          "upper": "0.86459555865544705721"
+        },
+        "decimal": "0.86459555865544705721",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        5,
+        6
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.81735956937504240186",
+          "upper": "-0.81735956937504240185"
+        },
+        "decimal": "-0.81735956937504240186",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "0.57612788020633513425",
+          "upper": "0.57612788020633513426"
+        },
+        "decimal": "0.57612788020633513425",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        6,
+        7
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-1.00000000000000000001",
+          "upper": "-0.99999999999999999999"
+        },
+        "decimal": "-1.00000000000000000000",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.00000000000000000001",
+          "upper": "0.00000000000000000001"
+        },
+        "decimal": "0.00000000000000000000",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        7,
+        8
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.81735956937504240186",
+          "upper": "-0.81735956937504240185"
+        },
+        "decimal": "-0.81735956937504240186",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.57612788020633513426",
+          "upper": "-0.57612788020633513425"
+        },
+        "decimal": "-0.57612788020633513425",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        8,
+        9
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "-0.50246842682229836524",
+          "upper": "-0.50246842682229836523"
+        },
+        "decimal": "-0.50246842682229836523",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.86459555865544705721",
+          "upper": "-0.86459555865544705720"
+        },
+        "decimal": "-0.86459555865544705721",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        9,
+        10
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.11435028533798614528",
+          "upper": "0.11435028533798614529"
+        },
+        "decimal": "0.11435028533798614529",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.99344049255258422389",
+          "upper": "-0.99344049255258422388"
+        },
+        "decimal": "-0.99344049255258422389",
+        "decimal_certified_places": 20
+      }
+    },
+    {
+      "center_indices": [
+        10,
+        0
+      ],
+      "provenance": "Exact recovery from the recorded boundary contact pair.",
+      "x": {
+        "interval": {
+          "lower": "0.67056126255438600427",
+          "upper": "0.67056126255438600428"
+        },
+        "decimal": "0.67056126255438600427",
+        "decimal_certified_places": 20
+      },
+      "y": {
+        "interval": {
+          "lower": "-0.74185415895677756750",
+          "upper": "-0.74185415895677756749"
+        },
+        "decimal": "-0.74185415895677756750",
+        "decimal_certified_places": 20
+      }
+    }
+  ],
+  "contact_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      10
+    ],
+    [
+      0,
+      11
+    ],
+    [
+      0,
+      14
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      11
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      11
+    ],
+    [
+      2,
+      12
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      3,
+      12
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      12
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      12
+    ],
+    [
+      5,
+      13
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      6,
+      13
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      7,
+      13
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      8,
+      13
+    ],
+    [
+      8,
+      14
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      9,
+      14
+    ],
+    [
+      10,
+      14
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      11,
+      13
+    ],
+    [
+      11,
+      14
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      13,
+      14
+    ]
+  ],
+  "boundary_contact_pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      0
+    ]
+  ],
+  "interior_contact_triples": [
+    [
+      0,
+      1,
+      11
+    ],
+    [
+      0,
+      10,
+      14
+    ],
+    [
+      0,
+      11,
+      14
+    ],
+    [
+      1,
+      2,
+      11
+    ],
+    [
+      2,
+      3,
+      12
+    ],
+    [
+      2,
+      11,
+      12
+    ],
+    [
+      3,
+      4,
+      12
+    ],
+    [
+      5,
+      12,
+      13
+    ],
+    [
+      6,
+      7,
+      13
+    ],
+    [
+      8,
+      13,
+      14
+    ],
+    [
+      9,
+      10,
+      14
+    ],
+    [
+      11,
+      12,
+      13
+    ],
+    [
+      11,
+      13,
+      14
+    ]
+  ],
+  "interior_higher_order_contacts": [],
+  "contact_status": "certified",
+  "symmetry": {
+    "group": "Cs",
+    "status": "proved"
+  },
+  "symmetry_axes": [
+    {
+      "angle_degrees": "0",
+      "direction": {
+        "rotation_in_pi_units": "0",
+        "center_index": 1
+      },
+      "description": "Line through the origin in the direction of center 1."
+    }
+  ],
+  "slack_disk_indices": [],
+  "slack_status": "all_active"
+}

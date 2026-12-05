@@ -1,0 +1,19 @@
+module
+
+public import DiskCovering.Exact.Certificate.PackedData
+public import DiskCovering.N25.Lower.B15.K9.Exterior.Words.Patterns
+meta import DiskCovering.N25.Lower.B15.K9.Exterior.Words.Patterns
+
+@[expose] public section
+
+namespace DiskCovering.N25.B15.NineExterior.Words.Block024
+
+private def payload : CompactData.Payload := ⟨1522, "!8wu-BPcYBQUFBQUEBgUFBgcFBAYGBgUHBwgFBgUHBQYFAAgIBAkJAAQJCQAAAAAAAAAACQAAAAgACQkICQgJCQkJAAAJCQAJAAcACAkAAAAAAAAAAAAAAAAAAAAAAAAJAAkAAAAAAAkAAAAAAAAAAAAAAAkACQAJCQAACQAAAAAJAAAICQAACQAJAAAAAAkAAAAJAAAACQgJAAAJAAAAAAAGAAAACQAIAAAJCQgAAAkJCQkACQAAAAAAAAgJAAAACQkAAAAJAAAJCQAAAAAAAAAIAAkAAAAAAAAAAAkAAAAAAAkAAAkIAAAACQAAAAAJAAgAAAkJAAcAAAAAAAgACQAAAAAAAKkcOd26pKI4QY5xYQwF03GUb-fdrh0xObjOMa-Wg7o1UpSWCbOlZXn8LeoGREwhVSlKZ91PR14TMyjSlCf_EhuJb7EyKbnGczMyiCRcZlNxNjqxjGJmRmcKUpAEv-ichQpShNiiAbFric7VM5v6qCD2pRGviSFzTYUzr7QlGNCjEIoprd8NtUIP8FUISlqd27ayUoUYyDvXdjLtIN_WZAyD4Jr2UFl5Q0pQREX_pLpSlIdZKM2ykMVoHU66iF-pyRERMhESERM5zCqzFeSMbbbdVu-qBW22mZTty7ymRjEI8jeUigYrs30slKTf-pkIQD0pUZP9SXHPNmzZcVv51eK0HhisPwrYxXf6GMKEA8zL-Fbfynm4rf9ma-K6_ksPWDjMxFvuWHnW3Smy4L7rn8aa_KDTySkZCLdCjJ_kXo0pbxKf46lFBviqcZlPNfpTX_g5mlLeCoPuGjSmqEDMPmzLxpsyNgw5i3TU22v9sbwKz_1T_qlRQs99QfGrPuLw20Hf22CI19xQjf2WQhLDoA"⟩
+
+private theorem actual_check : (WordTest.gate Patterns.data 4 4) (payload) = true := by
+  native_decide
+
+theorem covers : WordTest.Covers Patterns.data 4 4 :=
+  WordTest.gate_sound Patterns.data Patterns.actual_check _ _ _ actual_check
+
+end DiskCovering.N25.B15.NineExterior.Words.Block024

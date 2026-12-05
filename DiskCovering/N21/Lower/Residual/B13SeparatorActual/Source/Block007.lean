@@ -1,0 +1,13 @@
+module
+
+public import DiskCovering.N21.Lower.Residual.B13SeparatorChecks
+meta import DiskCovering.N21.Lower.Residual.B13SeparatorChecks
+
+@[expose] public section
+
+namespace DiskCovering.N21.Residual.B13SeparatorActual
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem source_block_7 : sourceBlockCheck 7 = true := by
+  native_decide
+end DiskCovering.N21.Residual.B13SeparatorActual

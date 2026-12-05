@@ -1,0 +1,101 @@
+module
+
+public import DiskCovering.Exact.Certificate.IndexedListBlocks
+meta import DiskCovering.Exact.Certificate.IndexedListBlocks
+public import DiskCovering.N27.Lower.Residual.CompactGeneralOrdinarySourceRows
+meta import DiskCovering.N27.Lower.Residual.CompactGeneralOrdinarySourceRows
+public import DiskCovering.N27.Lower.B16.Residual.AdditionalOrdinary.Moment.Block000
+meta import DiskCovering.N27.Lower.B16.Residual.AdditionalOrdinary.Moment.Block000
+public import DiskCovering.N27.Lower.B16.Residual.AdditionalOrdinary.Moment.Checks
+meta import DiskCovering.N27.Lower.B16.Residual.AdditionalOrdinary.Moment.Checks
+
+@[expose] public section
+
+namespace DiskCovering.N27.Residual.AdditionalOrdinary.B16Moment
+open GeneralOrdinaryPhysical
+set_option maxRecDepth 200000
+set_option maxHeartbeats 0
+
+def blocks : List {rows : List (Entry 16) //
+    rows.all (fun entry : Entry 16 => entry.check (upperRadiusQ^2)) = true} := [
+    ⟨Block000.rows, Block000.checked⟩]
+
+def checkedTable : IndexedBlocks.Checked (fun entry : Entry 16 =>
+    entry.check (upperRadiusQ^2) = true) :=
+  IndexedBlocks.ofCheckedLists (fun entry : Entry 16 => entry.check (upperRadiusQ^2)) blocks
+
+def rows : List (Entry 16) := (blocks.map Subtype.val).flatten
+private def sourceBlocks : List (CompactGeneralOrdinarySourceRows.CheckedSourceBlock 16 Sources.lookup) := [
+    ⟨Block000.code, Block000.rows, rfl, Block000.format_checked⟩]
+
+private def sourceCodes : List String := [
+    Block000.code]
+
+private theorem rows_eq_sourceBlocks :
+    rows = (sourceBlocks.map IndexedBlocks.DecodedBlock.rows).flatten := by
+  dsimp only [rows, blocks, sourceBlocks]
+  rfl
+
+private theorem sourceCodes_eq_sourceBlocks :
+    sourceCodes = sourceBlocks.map IndexedBlocks.DecodedBlock.code := by
+  dsimp only [sourceCodes, sourceBlocks]
+  rfl
+
+private theorem source_rows_dataOnly :
+    sourceCodes.flatMap (fun c => (CompactGeneralOrdinarySourceRows.decodeDataOnly 16 Sources.lookup c).getD []) = Sources.rows := by
+  native_decide
+
+private theorem source_rows : rows.map (fun entry => entry.certificate.data) = Sources.rows := by
+  rw [rows_eq_sourceBlocks, CompactGeneralOrdinarySourceRows.checkedBlocks_map_data,
+    ← sourceCodes_eq_sourceBlocks]
+  exact source_rows_dataOnly
+
+private theorem checkedTable_size : checkedTable.val.size = rows.length :=
+  IndexedBlocks.ofCheckedLists_size_eq (fun entry : Entry 16 => entry.check (upperRadiusQ^2))
+    blocks checkedTable rfl rows rfl
+
+theorem rows_length : rows.length = 21 := by
+  simpa only [List.length_map, Sources.length_checked] using congrArg List.length source_rows
+
+theorem length_checked : checkedTable.val.size = 21 :=
+  checkedTable_size.trans rows_length
+
+def entries (i : Fin 21) : Entry 16 :=
+  checkedTable.val.get (i.cast length_checked.symm)
+
+theorem entries_binding (i : Fin 21) :
+    entries i = rows.get ⟨i.val, by simpa only [rows_length] using i.isLt⟩ :=
+  IndexedBlocks.ofCheckedLists_get_cast (fun entry : Entry 16 => entry.check (upperRadiusQ^2))
+    blocks checkedTable rfl rows rfl length_checked entries (fun _ => rfl) i
+    (by simpa only [rows_length] using i.isLt)
+
+abbrev data := Sources.data
+theorem data_binding (i : Fin 21) : data i = (entries i).certificate.data :=
+  IndexedBlocks.ofCheckedLists_project_getElem? (fun entry : Entry 16 => entry.check (upperRadiusQ^2))
+    blocks checkedTable rfl rows rfl (fun e : Entry 16 => e.certificate.data)
+    Sources.rows source_rows length_checked entries (fun _ => rfl) i (data i) (by
+      rw [data, Sources.data, List.get_eq_getElem, List.getElem?_eq_getElem])
+
+theorem actual_check (i : Fin 21) : (entries i).check (upperRadiusQ^2) = true :=
+  checkedTable.property (i.cast length_checked.symm)
+
+theorem excluded_framed (i : Fin 21) {actualCount : Nat}
+    (C : Fin actualCount → Point) (p : Placement actualCount) (s : ℝ)
+    (x : OrdinaryEnergy.RVec 16) (origin : ℝ) (reverse : Bool)
+    (hp : p.Premises (data i) C s)
+    (ha : ∀ j : Fin 16, p.anchors j.val =
+      (Real.cos (framedAngle origin reverse (angles x j)),
+       Real.sin (framedAngle origin reverse (angles x j))))
+    (hx : Deficits x) (hs : s^2 ≤ ((upperRadiusQ^2 : Rat) : ℝ)) : False :=
+  (entries i).certificate.sound_framed (upperRadiusQ^2) (actual_check i)
+    C p s x origin reverse (by simpa only [data_binding i] using hp) ha hx hs
+
+theorem excluded (i : Fin 21) {actualCount : Nat}
+    (C : Fin actualCount → Point) (p : Placement actualCount) (s : ℝ)
+    (x : OrdinaryEnergy.RVec 16) (hp : p.Premises (data i) C s)
+    (ha : ∀ j : Fin 16, p.anchors j.val = (Real.cos (angles x j),Real.sin (angles x j)))
+    (hx : Deficits x) (hs : s^2 ≤ ((upperRadiusQ^2 : Rat) : ℝ)) : False :=
+  (entries i).certificate.sound (upperRadiusQ^2) (actual_check i) C p s x
+    (by simpa only [data_binding i] using hp) ha hx hs
+
+end DiskCovering.N27.Residual.AdditionalOrdinary.B16Moment

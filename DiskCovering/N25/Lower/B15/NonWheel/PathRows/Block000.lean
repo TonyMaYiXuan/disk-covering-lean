@@ -1,0 +1,29 @@
+module
+
+public import DiskCovering.Exact.Certificate.PackedData
+public import DiskCovering.N25.Lower.B15.NonWheel.PathTicket
+meta import DiskCovering.N25.Lower.B15.NonWheel.PathTicket
+
+@[expose] public section
+
+namespace DiskCovering.N25.B15.NonWheel.PathRows.Block000
+
+open PriceModel
+
+private def row000 : PathProgram.Row := ⟨[(0,13), (8,21), (12,21)],[.rise 12, .rise 13, .add 1 0, .rise 14, .add 1 0, .reduce 0 ⟨12,0,13,0,[0],1⟩, .rise 0, .rise 1, .add 1 0, .rise 2, .add 1 0, .rise 3, .add 1 0, .rise 4, .add 1 0, .rise 5, .add 1 0, .rise 6, .add 1 0, .add 13 0, .rise 7, .rise 8, .add 1 0, .rise 9, .add 1 0, .rise 10, .add 1 0, .rise 11, .add 1 0, .reduce 0 ⟨7,12,8,12,[21, 12],2⟩, .add 10 0]⟩
+private def row001 : PathProgram.Row := ⟨[(0,23), (2,4), (11,23)],[.rise 10, .rise 11, .add 1 0, .rise 12, .add 1 0, .rise 13, .add 1 0, .rise 14, .add 1 0, .reduce 0 ⟨10,0,11,0,[23, 0],2⟩, .rise 0, .add 1 0, .rise 1, .rise 2, .add 1 0, .rise 3, .add 1 0, .reduce 0 ⟨1,4,2,4,[4],1⟩, .add 6 0, .rise 4, .rise 5, .add 1 0, .rise 6, .add 1 0, .rise 7, .add 1 0, .rise 8, .add 1 0, .rise 9, .add 1 0, .add 11 0]⟩
+private def row002 : PathProgram.Row := ⟨[(0,23), (3,5), (11,23)],[.rise 10, .rise 11, .add 1 0, .rise 12, .add 1 0, .rise 13, .add 1 0, .rise 14, .add 1 0, .reduce 0 ⟨10,0,11,0,[23, 0],2⟩, .rise 0, .rise 1, .add 1 0, .add 3 0, .rise 2, .rise 3, .add 1 0, .rise 4, .add 1 0, .reduce 0 ⟨2,5,3,5,[5],1⟩, .add 6 0, .rise 5, .rise 6, .add 1 0, .rise 7, .add 1 0, .rise 8, .add 1 0, .rise 9, .add 1 0, .add 9 0]⟩
+private def row003 : PathProgram.Row := ⟨[(0,23), (4,6), (11,23)],[.rise 10, .rise 11, .add 1 0, .rise 12, .add 1 0, .rise 13, .add 1 0, .rise 14, .add 1 0, .reduce 0 ⟨10,0,11,0,[23, 0],2⟩, .rise 0, .rise 1, .add 1 0, .rise 2, .add 1 0, .add 5 0, .rise 3, .rise 4, .add 1 0, .rise 5, .add 1 0, .reduce 0 ⟨3,6,4,6,[6],1⟩, .add 6 0, .rise 6, .rise 7, .add 1 0, .rise 8, .add 1 0, .rise 9, .add 1 0, .add 7 0]⟩
+private def row004 : PathProgram.Row := ⟨[(0,2), (0,14), (3,18), (7,18)],[.rise 13, .rise 14, .rise 0, .add 1 0, .rise 1, .add 1 0, .add 5 0, .reduce 0 ⟨13,2,14,2,[0, 2],2⟩, .rise 2, .rise 3, .add 1 0, .rise 4, .add 1 0, .rise 5, .add 1 0, .rise 6, .add 1 0, .reduce 0 ⟨2,7,3,7,[18, 7],2⟩, .add 10 0, .rise 7, .rise 8, .add 1 0, .rise 9, .add 1 0, .rise 10, .add 1 0, .rise 11, .add 1 0, .rise 12, .add 1 0, .add 11 0]⟩
+private def row005 : PathProgram.Row := ⟨[(0,2), (0,14), (5,19), (9,19)],[.rise 13, .rise 14, .rise 0, .add 1 0, .rise 1, .add 1 0, .add 5 0, .reduce 0 ⟨13,2,14,2,[0, 2],2⟩, .rise 2, .rise 3, .add 1 0, .add 3 0, .rise 4, .rise 5, .add 1 0, .rise 6, .add 1 0, .rise 7, .add 1 0, .rise 8, .add 1 0, .reduce 0 ⟨4,9,5,9,[19, 9],2⟩, .add 10 0, .rise 9, .rise 10, .add 1 0, .rise 11, .add 1 0, .rise 12, .add 1 0, .add 7 0]⟩
+private def row006 : PathProgram.Row := ⟨[(0,2), (0,14), (6,20), (10,20)],[.rise 13, .rise 14, .rise 0, .add 1 0, .rise 1, .add 1 0, .add 5 0, .reduce 0 ⟨13,2,14,2,[0, 2],2⟩, .rise 2, .rise 3, .add 1 0, .rise 4, .add 1 0, .add 5 0, .rise 5, .rise 6, .add 1 0, .rise 7, .add 1 0, .rise 8, .add 1 0, .rise 9, .add 1 0, .reduce 0 ⟨5,10,6,10,[20, 10],2⟩, .add 10 0, .rise 10, .rise 11, .add 1 0, .rise 12, .add 1 0, .add 5 0]⟩
+private def row007 : PathProgram.Row := ⟨[(0,2), (0,14), (8,21), (12,21)],[.rise 13, .rise 14, .rise 0, .add 1 0, .rise 1, .add 1 0, .add 5 0, .reduce 0 ⟨13,2,14,2,[0, 2],2⟩, .rise 2, .rise 3, .add 1 0, .rise 4, .add 1 0, .rise 5, .add 1 0, .rise 6, .add 1 0, .add 9 0, .rise 7, .rise 8, .add 1 0, .rise 9, .add 1 0, .rise 10, .add 1 0, .rise 11, .add 1 0, .reduce 0 ⟨7,12,8,12,[21, 12],2⟩, .add 10 0, .rise 12, .add 1 0]⟩
+
+@[no_expose] def rows : List PathProgram.Row := [row000, row001, row002, row003, row004, row005, row006, row007]
+
+theorem actual_check : ((fun xs : List PathProgram.Row => xs.all (PathProgram.Row.valid))) (rows) = true := by
+  native_decide
+
+attribute [irreducible] rows
+
+end DiskCovering.N25.B15.NonWheel.PathRows.Block000
